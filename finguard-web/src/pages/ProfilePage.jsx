@@ -73,14 +73,14 @@ export default function ProfilePage({ embedded = false }) {
 
   const content = (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-lg flex items-center justify-center shadow-sm">
             {(fullName || user?.fullName || 'U').slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">{fullName || user?.fullName}</h1>
-            <p className="text-xs text-slate-500">{user?.email}</p>
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white">{fullName || user?.fullName}</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
             <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
               <Shield className="w-3 h-3" />
               {user?.role}
@@ -103,18 +103,18 @@ export default function ProfilePage({ embedded = false }) {
       )}
 
       {/* Personal Details Form */}
-      <form onSubmit={handleSaveProfile} className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+      <form onSubmit={handleSaveProfile} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Personal Information</h2>
-          <p className="text-xs text-slate-500">These details auto-fill automatically when submitting applications</p>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Personal Information</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">These details auto-fill automatically when submitting applications</p>
         </div>
 
         {loading ? (
-          <div className="py-6 text-center text-xs text-slate-400">Loading profile...</div>
+          <div className="py-6 text-center text-xs text-slate-400 dark:text-slate-500">Loading profile...</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Full Name</label>
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
@@ -128,7 +128,7 @@ export default function ProfilePage({ embedded = false }) {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
@@ -141,7 +141,7 @@ export default function ProfilePage({ embedded = false }) {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Phone Number</label>
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
@@ -155,7 +155,7 @@ export default function ProfilePage({ embedded = false }) {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">National ID / Passport</label>
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">National ID / Passport</label>
               <div className="relative">
                 <CreditCard className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
@@ -182,7 +182,7 @@ export default function ProfilePage({ embedded = false }) {
       </form>
 
       {/* Security / Change Password */}
-      <form onSubmit={handleChangePassword} className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+      <form onSubmit={handleChangePassword} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-slate-900">Security & Password</h2>
           <p className="text-xs text-slate-500">Update your account password anytime</p>
@@ -190,7 +190,7 @@ export default function ProfilePage({ embedded = false }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Current Password</label>
+            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
@@ -204,7 +204,7 @@ export default function ProfilePage({ embedded = false }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">New Password (min 8 chars)</label>
+            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">New Password (min 8 chars)</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input

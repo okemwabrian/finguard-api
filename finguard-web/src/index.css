@@ -19,6 +19,10 @@
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   h1, h2, h3, h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   }
@@ -378,6 +382,11 @@
   .animate-chart-bar-grow {
     transform-origin: bottom;
     animation: chart-bar-grow 0.8s ease-out forwards;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
 
   /* ─── Mobile Menu Slide ─── */

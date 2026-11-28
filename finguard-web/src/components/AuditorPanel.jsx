@@ -37,15 +37,15 @@ export default function AuditorPanel() {
         </div>
       )}
 
-      <div className="bg-white border border-slate-200/90 shadow-sm rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-sm rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-indigo-600" />
-            <h2 className="text-base font-semibold text-slate-900">Immutable Compliance Audit Trail</h2>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">Immutable Compliance Audit Trail</h2>
           </div>
           <button
             onClick={() => fetchLogs(page)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Refresh
@@ -54,7 +54,7 @@ export default function AuditorPanel() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+            <thead className="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
               <tr>
                 <th className="px-5 py-3">Timestamp</th>
                 <th className="px-5 py-3">Action</th>
@@ -63,7 +63,7 @@ export default function AuditorPanel() {
                 <th className="px-5 py-3">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
               {loading ? (
                 <>
                   <TableRowSkeleton cols={5} />
@@ -73,27 +73,27 @@ export default function AuditorPanel() {
                 </>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-5 py-8 text-center text-slate-500">No audit records yet.</td>
+                  <td colSpan="5" className="px-5 py-8 text-center text-slate-500 dark:text-slate-400">No audit records yet.</td>
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/80">
-                    <td className="px-5 py-3 text-xs text-slate-500 whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-700/50">
+                    <td className="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {log.timestamp ? new Date(log.timestamp).toLocaleString() : '—'}
                     </td>
                     <td className="px-5 py-3">
-                      <span className="px-2 py-0.5 text-xs font-mono font-medium rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      <span className="px-2 py-0.5 text-xs font-mono font-medium rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-xs text-slate-700 whitespace-nowrap">
+                    <td className="px-5 py-3 text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {log.entityType} #{log.entityId}
                     </td>
                     <td className="px-5 py-3 text-xs">
-                      <div className="text-slate-900 font-medium">{log.performedByEmail}</div>
-                      <div className="text-slate-500">{log.performedByRole}</div>
+                      <div className="text-slate-900 dark:text-white font-medium">{log.performedByEmail}</div>
+                      <div className="text-slate-500 dark:text-slate-400">{log.performedByRole}</div>
                     </td>
-                    <td className="px-5 py-3 text-xs text-slate-500 max-w-md">
+                    <td className="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 max-w-md">
                       {log.details}
                     </td>
                   </tr>
@@ -111,14 +111,14 @@ export default function AuditorPanel() {
             <button
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200/90 shadow-sm disabled:opacity-40 hover:text-slate-900 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200/90 dark:border-slate-600 shadow-sm disabled:opacity-40 hover:text-slate-900 dark:hover:text-white dark:text-slate-300 cursor-pointer"
             >
               Previous
             </button>
             <button
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200/90 shadow-sm disabled:opacity-40 hover:text-slate-900 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200/90 dark:border-slate-600 shadow-sm disabled:opacity-40 hover:text-slate-900 dark:hover:text-white dark:text-slate-300 cursor-pointer"
             >
               Next
             </button>

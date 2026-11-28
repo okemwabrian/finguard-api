@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/health",
                                 "/api/public/**",
+                                "/api/v1/public/**",
                                 "/api/auth/login",
                                 "/api/auth/register",
                                 "/api/auth/google",

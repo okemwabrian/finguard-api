@@ -56,7 +56,7 @@ export default function BulkEmailPanel({ users }) {
   };
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
+    <section className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
       <header className="flex items-start gap-3">
         <span className="rounded-xl bg-indigo-50 text-indigo-600 p-2.5"><Mail className="w-5 h-5" aria-hidden="true" /></span>
         <div>

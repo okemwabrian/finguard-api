@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LogOut, ShieldCheck, Users, Shield, FileText, ClipboardCheck, Sparkles, CreditCard, User, Calculator, Sun, Moon, Menu, X, Mail, PanelsTopLeft } from 'lucide-react';
+import { LogOut, ShieldCheck, Users, Shield, FileText, ClipboardCheck, Sparkles, CreditCard, User, Calculator, Sun, Moon, Menu, X, Mail, PanelsTopLeft, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
@@ -65,6 +65,7 @@ export default function Navbar({ activeTab, setActiveTab }) {
       { id: 'profile', label: 'Profile', icon: User },
     ],
   }[user?.role] || [];
+  const currentNavItem = navItems.find(({ id }) => id === activeTab) || navItems[0];
 
   const handleSelectTab = (id) => {
     if (setActiveTab) setActiveTab(id);
@@ -84,23 +85,42 @@ export default function Navbar({ activeTab, setActiveTab }) {
               <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base">FinGuard</span>
             </div>
 
-            {/* Desktop Nav Links */}
-            <nav className="hidden md:flex max-w-[55vw] items-center gap-1 overflow-x-auto">
-              {navItems.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  onClick={() => handleSelectTab(id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
-                    activeTab === id
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-200/70 dark:ring-indigo-700/50'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                  aria-current={activeTab === id ? 'page' : undefined}
-                >
-                  <Icon className="w-4 h-4" />
-                  {label}
-                </button>
-              ))}
+            {/* Desktop Navigation Dropdown */}
+            <nav className="hidden md:block" aria-label="Staff navigation">
+              {currentNavItem && (
+                <details className="group relative">
+                  <summary
+                    className="flex list-none cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-700 dark:hover:bg-slate-700 [&::-webkit-details-marker]:hidden"
+                    aria-current="page"
+                  >
+                    <currentNavItem.icon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <span>{currentNavItem.label}</span>
+                    <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="absolute left-0 top-full z-50 mt-2 max-h-[min(70vh,28rem)] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                    {navItems.map(({ id, label, icon: Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={(event) => {
+                          const menu = event.currentTarget.closest('details');
+                          handleSelectTab(id);
+                          if (menu) menu.open = false;
+                        }}
+                        className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
+                          activeTab === id
+                            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                        }`}
+                        aria-current={activeTab === id ? 'page' : undefined}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              )}
             </nav>
           </div>
 

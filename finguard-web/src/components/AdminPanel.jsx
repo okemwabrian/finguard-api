@@ -13,7 +13,8 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
-  KeyRound
+  KeyRound,
+  Search
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -29,6 +30,7 @@ export default function AdminPanel({ onDataChanged }) {
   const { showToast } = useToast();
   const [users, setUsers] = useState([]);
   const [roleFilter, setRoleFilter] = useState('ALL');
+  const [userSearch, setUserSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -190,6 +192,16 @@ export default function AdminPanel({ onDataChanged }) {
     }
   };
 
+  const normalizedSearch = userSearch.trim().toLowerCase();
+  const filteredUsers = users.filter((staff) => {
+    const matchesRole = roleFilter === 'ALL' || staff.role === roleFilter;
+    const matchesSearch = !normalizedSearch || [staff.fullName, staff.email, staff.phone, staff.nationalId]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(normalizedSearch));
+
+    return matchesRole && matchesSearch;
+  });
+
   return (
     <div className="space-y-6">
       {error && (
@@ -344,24 +356,48 @@ export default function AdminPanel({ onDataChanged }) {
           <div className="flex items-center gap-2">
             <Users className="w-5 h-5 text-indigo-600" />
             <h2 className="text-base font-semibold text-slate-900">All System Users & Roles</h2>
-            <span className="text-xs font-medium text-slate-500">({users.length} total)</span>
+            <span className="text-xs font-medium text-slate-500">({filteredUsers.length} of {users.length})</span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {['ALL', 'USER', 'BORROWER', 'LOAN_OFFICER', 'CREDIT_ANALYST', 'AUDITOR', 'ADMIN'].map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRoleFilter(r)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
-                  roleFilter === r
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                {r}
-              </button>
-            ))}
+          <div className="flex w-full flex-col gap-3 lg:w-auto lg:flex-row lg:items-center">
+            <label className="relative w-full lg:w-64">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                type="search"
+                value={userSearch}
+                onChange={(event) => setUserSearch(event.target.value)}
+                placeholder="Search name, email, phone or ID"
+                aria-label="Search users by name, email, phone or national ID"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-9 text-sm text-slate-900"
+              />
+              {userSearch && (
+                <button
+                  type="button"
+                  onClick={() => setUserSearch('')}
+                  aria-label="Clear user search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </label>
+
+            <div className="flex flex-wrap gap-1.5">
+              {['ALL', 'USER', 'BORROWER', 'LOAN_OFFICER', 'CREDIT_ANALYST', 'AUDITOR', 'ADMIN'].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRoleFilter(r)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                    roleFilter === r
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -385,13 +421,17 @@ export default function AdminPanel({ onDataChanged }) {
                   <TableRowSkeleton cols={5} />
                 </>
               ) : (
-                users
-                  .filter((u) => roleFilter === 'ALL' || u.role === roleFilter)
-                  .map((staff) => (
+                filteredUsers.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-10 text-center text-sm text-slate-500">
+                      {users.length ? 'No users match your search and role filters.' : 'No users found.'}
+                    </td>
+                  </tr>
+                ) : filteredUsers.map((staff) => (
                   <tr key={staff.id} className="hover:bg-slate-50/80">
                     <td className="px-6 py-3.5">
                       <div className="font-medium text-slate-900">{staff.fullName}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {staff.email}{staff.phone ? ` • ${staff.phone}` : ''}
                       </div>
                     </td>
@@ -471,40 +511,40 @@ export default function AdminPanel({ onDataChanged }) {
       {/* Edit User Modal */}
       {editingUser && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-slate-900">Edit User</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Edit User</h3>
               <button onClick={() => setEditingUser(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleUpdate} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
                 <input
                   type="text"
                   required
                   value={editingUser.fullName}
                   onChange={(e) => setEditingUser({ ...editingUser, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900"
+                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email</label>
                 <input
                   type="email"
                   required
                   value={editingUser.email}
                   onChange={(e) => setEditingUser({ ...editingUser, email: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900"
+                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Role</label>
                 <select
                   value={editingUser.role}
                   onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900"
+                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white"
                 >
                   <option value="LOAN_OFFICER">LOAN_OFFICER</option>
                   <option value="CREDIT_ANALYST">CREDIT_ANALYST</option>
@@ -517,7 +557,7 @@ export default function AdminPanel({ onDataChanged }) {
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 cursor-pointer"
                 >
                   Cancel
                 </button>

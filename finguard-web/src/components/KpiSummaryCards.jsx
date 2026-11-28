@@ -73,10 +73,10 @@ export default function KpiSummaryCards({ stats, loading }) {
         return (
           <div
             key={idx}
-            className="bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow rounded-xl p-5 flex flex-col justify-between"
+            className="bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-xs hover:shadow-md transition-shadow rounded-xl p-5 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 {card.title}
               </span>
               <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${card.iconBg}`}>
@@ -86,7 +86,7 @@ export default function KpiSummaryCards({ stats, loading }) {
 
             <div>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                   {card.value}
                 </span>
                 {card.badge && (
@@ -95,7 +95,7 @@ export default function KpiSummaryCards({ stats, loading }) {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-1">{card.subtext}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{card.subtext}</p>
             </div>
           </div>
         );

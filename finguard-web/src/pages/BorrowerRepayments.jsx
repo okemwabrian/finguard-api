@@ -98,13 +98,13 @@ export default function BorrowerRepayments() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white">
       <BorrowerNavbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-24 md:py-8 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Loan Repayments & Billing</h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Loan Repayments & Billing</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Track your amortization schedules, upcoming installment deadlines, and payment history
           </p>
         </div>
@@ -237,7 +237,7 @@ export default function BorrowerRepayments() {
                       <th className="py-3 px-6">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                     {sched?.installments?.map((inst) => (
                       <tr key={inst.id} className="hover:bg-slate-50/70 transition">
                         <td className="py-3 px-6 font-semibold text-slate-800">

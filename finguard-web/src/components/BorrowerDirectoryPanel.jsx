@@ -28,8 +28,8 @@ export default function BorrowerDirectoryPanel() {
         <div className="flex items-center gap-3">
           <span className="rounded-xl bg-indigo-50 text-indigo-600 p-2.5"><Users className="w-5 h-5" aria-hidden="true" /></span>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">Borrower contacts</h1>
-            <p className="text-sm text-slate-500">Contact information for active borrower accounts.</p>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-white">Borrower contacts</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Contact information for active borrower accounts.</p>
           </div>
         </div>
         <label className="relative w-full sm:max-w-xs">
@@ -40,30 +40,30 @@ export default function BorrowerDirectoryPanel() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search borrowers"
             aria-label="Search borrowers"
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900"
+            className="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 py-2 pl-9 pr-3 text-sm text-slate-900 dark:text-white"
           />
         </label>
       </header>
 
       {error && <p role="alert" className="m-5 rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700">{error}</p>}
       {loading ? (
-        <p className="p-6 text-sm text-slate-500">Loading borrower contacts…</p>
+        <p className="p-6 text-sm text-slate-500 dark:text-slate-400">Loading borrower contacts…</p>
       ) : !error && filteredBorrowers.length === 0 ? (
-        <p className="p-6 text-sm text-slate-500">{borrowers.length ? 'No matching borrowers.' : 'No active borrower accounts found.'}</p>
+        <p className="p-6 text-sm text-slate-500 dark:text-slate-400">{borrowers.length ? 'No matching borrowers.' : 'No active borrower accounts found.'}</p>
       ) : !error ? (
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-100 dark:divide-slate-700">
           {filteredBorrowers.map((borrower) => (
             <article key={borrower.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 sm:px-6 py-4">
               <div>
-                <h2 className="font-semibold text-slate-900">{borrower.fullName}</h2>
-                <span className="text-xs text-slate-500">{borrower.role}</span>
+                <h2 className="font-semibold text-slate-900 dark:text-white">{borrower.fullName}</h2>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{borrower.role}</span>
               </div>
               <div className="flex flex-col sm:items-end gap-1 text-sm">
                 <a className="inline-flex items-center gap-2 text-indigo-700 hover:underline" href={`mailto:${borrower.email}`}>
                   <Mail className="w-4 h-4" aria-hidden="true" /> {borrower.email}
                 </a>
                 {borrower.phone && (
-                  <a className="inline-flex items-center gap-2 text-slate-600 hover:underline" href={`tel:${borrower.phone}`}>
+                  <a className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:underline" href={`tel:${borrower.phone}`}>
                     <Phone className="w-4 h-4" aria-hidden="true" /> {borrower.phone}
                   </a>
                 )}

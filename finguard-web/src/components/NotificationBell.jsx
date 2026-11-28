@@ -105,10 +105,10 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white shadow-xl border border-slate-200 z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-700/60 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700">Notifications</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Notifications</span>
               {unreadCount > 0 && (
                 <span className="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                   {unreadCount} new
@@ -126,11 +126,11 @@ export default function NotificationBell() {
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700">
             {loading ? (
-              <div className="p-6 text-center text-xs text-slate-400">Loading notifications...</div>
+              <div className="p-6 text-center text-xs text-slate-400 dark:text-slate-500">Loading notifications...</div>
             ) : notifications.length === 0 ? (
-              <div className="p-8 text-center text-slate-400">
+              <div className="p-8 text-center text-slate-400 dark:text-slate-500">
                 <Bell className="w-8 h-8 mx-auto mb-2 opacity-30" />
                 <p className="text-xs font-medium">No notifications yet</p>
               </div>
@@ -139,14 +139,14 @@ export default function NotificationBell() {
                 <div
                   key={n.id}
                   onClick={() => !n.read && handleMarkAsRead(n.id)}
-                  className={`p-3.5 flex gap-3 hover:bg-slate-50 transition cursor-pointer ${
-                    !n.read ? 'bg-indigo-50/40' : ''
+                  className={`p-3.5 flex gap-3 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition cursor-pointer ${
+                    !n.read ? 'bg-indigo-50/40 dark:bg-indigo-900/20' : ''
                   }`}
                 >
                   <div className="mt-0.5">{getTypeIcon(n.type)}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className={`text-xs font-semibold truncate ${!n.read ? 'text-slate-900' : 'text-slate-700'}`}>
+                      <p className={`text-xs font-semibold truncate ${!n.read ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
                         {n.title}
                       </p>
                       <span className="text-[10px] text-slate-400 shrink-0 flex items-center gap-0.5">
@@ -154,7 +154,7 @@ export default function NotificationBell() {
                         {n.createdDate ? new Date(n.createdDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">{n.message}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-2">{n.message}</p>
                   </div>
                   {!n.read && (
                     <div className="w-2 h-2 rounded-full bg-indigo-600 shrink-0 self-center" />
