@@ -3,10 +3,15 @@ const FEES = { PERSONAL: 2.5, SME_RESTOCK: 3.0, SALARY_ADVANCE: 1.5 };
 const EXCISE = 0.20;
 
 export function money(v) {
-  return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', minimumFractionDigits: 0 }).format(v);
+  const num = Number(v);
+  if (!Number.isFinite(num)) return 'KES 0';
+  return `KES ${Math.round(num).toLocaleString('en-KE')}`;
 }
 
-export function simulateLocally({ amount, months, type }) {
+export function simulateLocally(input = {}) {
+  const amount = Number(input.requestedAmount ?? input.amount ?? 100000);
+  const months = Math.max(1, Number(input.repaymentMonths ?? input.months ?? 12));
+  const type = RATES[input.loanType ?? input.type] ? (input.loanType ?? input.type) : 'PERSONAL';
   const annualRate = RATES[type];
   const monthlyRate = annualRate / 100 / 12;
   const facilityFee = Math.round((amount * (FEES[type] / 100)) * 100) / 100;
@@ -119,5 +124,16 @@ export function prequalifyLocally({ requestedAmount, monthlyIncome, existingMont
     else { tier = 'DECLINED'; probability = 10; eligible = false; }
   }
 
-  return { eligible, approvalProbability: probability, recommendedTier: tier, maxEligibleAmount: Math.round(maxEligible * 100) / 100, dti, estimatedMonthlyInstallment: Math.round(estimatedEmi * 100) / 100 };
+  const roundedMax = Math.round(maxEligible * 100) / 100;
+  const explanation = eligible
+    ? `Looking good! You're in our ${tier} tier, and based on your numbers you can comfortably borrow up to ${money(roundedMax)}. Just a heads-up: this is a quick soft check only — no hard CRB check.`
+    : `Looks like this amount is a bit tight for your current budget (${tier}). Based on your income, the most you can borrow right now is ${money(roundedMax)}. No hard CRB check was run.`;
+
+  const financialAdvice = eligible
+    ? dti <= 20
+      ? `Your debt load is super healthy (${Math.round(dti)}% of income). Picking a ${months}-month plan keeps monthly payments comfortable—if you can pay a bit extra early, you'll save even more on reducing-balance interest.`
+      : `You're in a solid spot, though existing debt is ${Math.round(dti)}% of your income. Try keeping this loan well below ${money(roundedMax)} so you still have breathing room for savings and emergencies.`
+    : `Right now, existing debt takes up a big slice of your income. Consider paying down a bit of current debt first or stretching the term to 18–24 months to lower monthly payments.`;
+
+  return { eligible, approvalProbability: probability, recommendedTier: tier, maxEligibleAmount: roundedMax, dti, estimatedMonthlyInstallment: Math.round(estimatedEmi * 100) / 100, explanation, financialAdvice };
 }

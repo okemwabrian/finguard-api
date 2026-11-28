@@ -4,6 +4,12 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import LandingPage from './pages/LandingPage';
+import PublicPageLayout from './components/landing/PublicPageLayout';
+import PreQualifyWidget from './components/landing/PreQualifyWidget';
+import LoanGrowthStepper from './components/landing/LoanGrowthStepper';
+import ThreeStepFlow from './components/landing/ThreeStepFlow';
+import UseCaseTabs from './components/landing/UseCaseTabs';
+import FAQAccordion from './components/landing/FAQAccordion';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ChangePassword from './pages/ChangePassword';
@@ -47,6 +53,39 @@ export default function App() {
             <BrowserRouter>
               <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route
+              path="/check-limit"
+              element={
+                <PublicPageLayout>
+                  <PreQualifyWidget />
+                  <LoanGrowthStepper />
+                </PublicPageLayout>
+              }
+            />
+            <Route
+              path="/how-it-works"
+              element={
+                <PublicPageLayout>
+                  <ThreeStepFlow />
+                </PublicPageLayout>
+              }
+            />
+            <Route
+              path="/rates"
+              element={
+                <PublicPageLayout>
+                  <UseCaseTabs />
+                </PublicPageLayout>
+              }
+            />
+            <Route
+              path="/faqs"
+              element={
+                <PublicPageLayout>
+                  <FAQAccordion />
+                </PublicPageLayout>
+              }
+            />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/change-password" element={<ChangePassword />} />

@@ -69,9 +69,9 @@ export default function LoanGrowthStepper() {
                   : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 card-3d'
               }`}
             >
-              <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs border ${
-                isActive ? 'border-white text-indigo-600 bg-white' : 'border-slate-300 text-slate-500 bg-white'
-              }">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs border ${
+                isActive ? 'border-white text-indigo-600 bg-white' : 'border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-300 bg-white dark:bg-slate-800'
+              }`}>
                 {i + 1}
               </div>
               <div className="flex-1 text-left">
@@ -109,5 +109,7 @@ export default function LoanGrowthStepper() {
 }
 
 function money(v) {
-  return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', minimumFractionDigits: 0 }).format(v);
+  const num = Number(v);
+  if (!Number.isFinite(num)) return 'KES 0';
+  return `KES ${Math.round(num).toLocaleString('en-KE')}`;
 }

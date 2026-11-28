@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, animate } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, AlertCircle, ArrowRight } from 'lucide-react';
+import { ShieldCheck, AlertCircle, ArrowRight, Lightbulb } from 'lucide-react';
 import api from '../../api/axios';
 import { prequalifyLocally, money } from './calculations';
 
@@ -65,8 +65,8 @@ export default function PreQualifyWidget() {
         viewport={{ once: true }}
         className="max-w-2xl mx-auto text-center"
       >
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">Know your limit in 60 seconds</h2>
-        <p className="text-slate-600 mb-8">Instant soft-check — no hard CRB inquiry, no credit file footprint.</p>
+        <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">See how much you can borrow</h2>
+        <p className="text-slate-600 mb-8">Quick, casual soft check — won&apos;t touch your CRB score.</p>
       </motion.div>
 
       <div className="max-w-xl mx-auto card-3d rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-slate-200 relative overflow-hidden">
@@ -119,7 +119,7 @@ export default function PreQualifyWidget() {
             >
               <ShieldCheck className="w-5 h-5" />
               <span className="font-semibold text-sm">{result.recommendedTier} tier</span>
-              <span className="text-xs text-slate-500">• Max eligible: <span className="font-bold">{result.maxEligibleAmount > 0 ? money(result.maxEligibleAmount) : '—'}</span></span>
+              <span className="text-xs text-slate-500">• Max you can borrow: <span className="font-bold">{result.maxEligibleAmount > 0 ? money(result.maxEligibleAmount) : '—'}</span></span>
             </motion.div>
           )}
 
@@ -127,7 +127,7 @@ export default function PreQualifyWidget() {
           <form onSubmit={(e) => { e.preventDefault(); runCheck(); }} className="space-y-5 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field
-                label="Amount You Need (KES)"
+                label="How much do you want? (KES)"
                 type="number"
                 min="1000"
                 max="1000000"
@@ -135,7 +135,7 @@ export default function PreQualifyWidget() {
                 onChange={(e) => setAmount(Math.min(1000000, Math.max(1000, Number(e.target.value) || 1000)))}
               />
               <Field
-                label="Monthly Income (KES)"
+                label="Monthly take-home (KES)"
                 type="number"
                 min="0"
                 value={income}
@@ -144,14 +144,14 @@ export default function PreQualifyWidget() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field
-                label="Existing Monthly Debt (KES)"
+                label="Current monthly debts (KES)"
                 type="number"
                 min="0"
                 value={debt}
                 onChange={(e) => setDebt(Number(e.target.value) || 0)}
               />
               <Field
-                label="Term (Months)"
+                label="Payback period (Months)"
                 type="number"
                 min="1"
                 max="24"
@@ -161,7 +161,7 @@ export default function PreQualifyWidget() {
             </div>
             {offline && (
               <p className="text-[11px] text-amber-600 bg-amber-50 px-3 py-2 rounded border border-amber-200">
-                Offline — estimate calculated locally
+                Offline — showing a quick local estimate
               </p>
             )}
             <button
@@ -169,7 +169,7 @@ export default function PreQualifyWidget() {
               disabled={loading}
               className="w-full py-3.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 transition disabled:opacity-70 card-3d flex items-center justify-center gap-2"
             >
-              {loading ? 'Checking…' : 'Run Soft Check'}
+              {loading ? 'Calculating your limit…' : 'Check My Limit'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
@@ -186,6 +186,15 @@ export default function PreQualifyWidget() {
                 <AlertCircle className="w-5 h-5 mt-0.5 text-slate-400 shrink-0" />
                 <p className="text-slate-600 leading-relaxed">{result.explanation}</p>
               </div>
+              {result.financialAdvice && (
+                <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-white to-indigo-50/70 border border-amber-200/80 shadow-xs space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700">
+                    <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>Smart Financial Advice</span>
+                  </div>
+                  <p className="text-sm text-slate-700 leading-relaxed">{result.financialAdvice}</p>
+                </div>
+              )}
               {result.eligible && (
                 <Link
                   to="/register"
@@ -203,14 +212,18 @@ export default function PreQualifyWidget() {
 }
 
 function NumberRollupWidget({ value, format }) {
-  const [display, setDisplay] = useState(value);
-  const prev = useRef(value);
+  const [display, setDisplay] = useState(typeof value === 'number' ? value : 0);
+  const prev = useRef(typeof value === 'number' ? value : 0);
   useEffect(() => {
-    if (prev.current === value) return;
+    const next = typeof value === 'number' ? value : 0;
+    if (prev.current === next) return;
     const start = prev.current;
-    const animation = animate(0, 1, { duration: 900, ease: 'ease-out' });
-    animation.onUpdate((p) => setDisplay(start + (value - start) * p));
-    prev.current = value;
+    const animation = animate(0, 1, {
+      duration: 0.9,
+      ease: 'easeOut',
+      onUpdate: (p) => setDisplay(start + (next - start) * p),
+    });
+    prev.current = next;
     return () => animation.stop();
   }, [value]);
   return <span className="text-3xl font-mono font-bold text-indigo-600 tabular-nums">{format(display)}</span>;

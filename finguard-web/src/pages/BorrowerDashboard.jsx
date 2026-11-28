@@ -4,12 +4,14 @@ import { PlusCircle, FileText, ArrowRight, Wallet, CheckCircle, Clock, AlertTria
 import { useAuth } from '../context/AuthContext';
 import BorrowerNavbar from '../components/BorrowerNavbar';
 import RiskBadge from '../components/RiskBadge';
+import LiveClockBadge from '../components/LiveClockBadge';
+import DashboardCalendar from '../components/DashboardCalendar';
 import api from '../api/axios';
 
 export default function BorrowerDashboard() {
   const { user } = useAuth();
 
-  const { data: loans = [], isLoading: loading, error: queryError } = useQuery({
+  const { data: loans = [], isLoading: loading, isFetching, dataUpdatedAt, refetch, error: queryError } = useQuery({
     queryKey: ['borrower-loans'],
     queryFn: async () => {
       const { data } = await api.get('/api/borrower/loans?page=0&size=20');
@@ -51,6 +53,18 @@ export default function BorrowerDashboard() {
       <BorrowerNavbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-24 md:py-8 space-y-6">
+        {/* Real-time status & clock */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Live account feed • Auto-updates every 10s
+          </p>
+          <LiveClockBadge
+            lastSynced={dataUpdatedAt ? new Date(dataUpdatedAt) : new Date()}
+            refreshing={isFetching}
+            onRefresh={() => refetch()}
+          />
+        </div>
+
         {/* Welcome Banner */}
         <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -129,6 +143,9 @@ export default function BorrowerDashboard() {
             </div>
           </div>
         </div>
+
+        {/* Interactive Repayment & Loan Calendar */}
+        <DashboardCalendar mode="borrower" loans={loans} />
 
         {/* Loan Applications Section */}
         <div className="rounded-xl bg-white border border-slate-200 shadow-xs overflow-hidden">

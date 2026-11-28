@@ -9,6 +9,7 @@ public record PrequalifyResponse(
         BigDecimal maxEligibleAmount,
         BigDecimal debtToIncomeRatio,
         BigDecimal estimatedMonthlyInstallment,
-        String explanation
+        String explanation,
+        String financialAdvice
 ) {
 }

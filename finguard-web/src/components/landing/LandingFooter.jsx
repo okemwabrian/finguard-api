@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, Mail, Phone, MapPin, Clock } from 'lucide-react';
 
 const quickLinks = [
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Rates & Fees', href: '#rates-fees' },
-  { label: 'Pre-Qualify', href: '#prequalify' },
-  { label: 'FAQs', href: '#faqs' },
+  { label: 'How It Works', to: '/how-it-works' },
+  { label: 'Rates & Fees', to: '/rates' },
+  { label: 'Check Limit', to: '/check-limit' },
+  { label: 'FAQs', to: '/faqs' },
   { label: 'Log In', to: '/login' },
   { label: 'Register', to: '/register' },
 ];
@@ -20,7 +20,7 @@ export default function LandingFooter() {
               <div className="p-2 rounded-xl bg-gradient-to-br from-[#1e1b4b] via-indigo-600 to-emerald-500 text-white">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <span className="font-bold text-lg tracking-tight text-slate-900">FinGuard AI</span>
+              <span className="font-bold text-lg tracking-tight text-slate-900">FinGuard</span>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed max-w-xs">
               Transparent digital credit with instant soft-check scoring and Direct Bank Transfer disbursement.
@@ -32,9 +32,9 @@ export default function LandingFooter() {
             <ul className="space-y-2 text-sm text-slate-600">
               {quickLinks.slice(0, 4).map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="hover:text-rose-600 transition">
+                  <Link to={link.to} className="hover:text-indigo-600 transition">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

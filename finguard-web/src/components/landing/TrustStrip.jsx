@@ -2,8 +2,7 @@ import { ShieldCheck, Lock, CheckCircle2 } from 'lucide-react';
 
 const badges = [
   { icon: ShieldCheck, label: 'CBK Licensed', desc: 'Digital Credit Provider (DCP) compliant' },
-  { icon: Lock, label: '256-bit JWT', desc: 'Signed access tokens on every session' },
-  { icon: Lock, label: 'BCrypt-12', desc: 'Password hashing at rest' },
+  { icon: Lock, label: 'Encrypted Sessions', desc: 'Your personal data stays protected' },
   { icon: CheckCircle2, label: 'No Hidden Fees', desc: 'Transparent APR & all charges disclosed' },
 ];
 
@@ -33,7 +32,7 @@ export default function TrustStrip() {
           </div>
         </div>
         <p className="mt-6 text-[11px] text-slate-500 text-center max-w-2xl mx-auto leading-relaxed">
-          FinGuard AI is a digital credit platform. Loan simulation and pre-qualification are instant soft checks only;
+          FinGuard is a digital credit platform. Loan simulation and pre-qualification are instant soft checks only;
           final approval and disbursement are subject to full verification. Disbursements are made via Direct Bank
           Transfer / Instant Disbursement — no mobile money wallet or STK push is used at this stage.
         </p>

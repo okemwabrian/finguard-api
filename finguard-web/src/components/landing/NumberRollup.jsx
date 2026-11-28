@@ -9,8 +9,12 @@ export default function NumberRollup({ value, duration = 700, format = (v) => v 
     const next = typeof value === 'number' ? value : 0;
     if (prev.current === next) return;
     const start = prev.current;
-    const animation = animate(0, 1, { duration, ease: 'ease-out' });
-    animation.onUpdate((p) => setDisplay(start + (next - start) * p));
+    const durationSec = duration > 10 ? duration / 1000 : duration;
+    const animation = animate(0, 1, {
+      duration: durationSec,
+      ease: 'easeOut',
+      onUpdate: (p) => setDisplay(start + (next - start) * p),
+    });
     prev.current = next;
     return () => animation.stop();
   }, [value, duration]);

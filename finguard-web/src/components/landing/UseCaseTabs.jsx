@@ -63,14 +63,14 @@ export default function UseCaseTabs() {
               <button
                 key={tab.id}
                 onClick={() => setActive(tab.id)}
-                className={`px-5 py-2.5 rounded-xl text-sm font-semibold border transition-all card-3d ${
+                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border transition-all card-3d cursor-pointer ${
                   isActive
                     ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-200'
+                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-300'
                 }`}
               >
-                <tab.icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                <span className="ml-1">{tab.label}</span>
+                <tab.icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-indigo-500'}`} />
+                <span>{tab.label}</span>
               </button>
             );
           })}
@@ -94,7 +94,7 @@ export default function UseCaseTabs() {
                     animate={{ opacity: 1 }}
                     className="flex items-center gap-2"
                   >
-                    <div className="p-2 rounded-xl ${tab.color} text-white">
+                    <div className={`p-2.5 rounded-xl bg-gradient-to-br ${tab.color} text-white shadow-sm`}>
                       {tab.icon === Zap ? <Zap className="w-5 h-5" /> : tab.icon === TrendingUp ? <TrendingUp className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
                     </div>
                     <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">{tab.type}</span>

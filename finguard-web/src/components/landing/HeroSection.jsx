@@ -75,9 +75,9 @@ export default function HeroSection() {
             Live What-If Simulator
           </span>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
             Instant loans.<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-rose-600 to-amber-500">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500">
               Transparent pricing, disbursed to your bank.
             </span>
           </h1>
@@ -89,12 +89,12 @@ export default function HeroSection() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-4">
-            <a
-              href="#prequalify"
+            <Link
+              to="/check-limit"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition card-3d"
             >
               Check Your Limit <ArrowRight className="w-4 h-4" />
-            </a>
+            </Link>
             <Link to="/login" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold text-sm shadow-xs transition card-3d">
               Log In
             </Link>
@@ -243,7 +243,7 @@ export default function HeroSection() {
                         <tbody className="divide-y divide-slate-50">
                           {schedule.slice(0, 6).map((row) => (
                             <tr key={row.installmentNumber} className="hover:bg-slate-25/50">
-                              <td className="py-2 px-4 font-medium text-slate-700">{new Intl.DateTimeFormat('en-KE', { day: 'numeric', month: 'short' }).format(row.dueDate)}</td>
+                              <td className="py-2 px-4 font-medium text-slate-700">{row.dueDate ? new Intl.DateTimeFormat('en-KE', { day: 'numeric', month: 'short' }).format(new Date(row.dueDate)) : '—'}</td>
                               <td className="py-2 px-4 text-right font-mono text-slate-900">{money(row.installmentAmount)}</td>
                               <td className="py-2 px-4 text-right font-mono text-emerald-600">{money(row.principalComponent)}</td>
                               <td className="py-2 px-4 text-right font-mono text-amber-600">{money(row.interestComponent)}</td>
