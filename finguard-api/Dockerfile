@@ -21,5 +21,5 @@ COPY --from=build /app/target/*.jar app.jar
 # JVM tuning for Render's 512MB free container
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -Xss512k -XX:ReservedCodeCacheSize=48m"
 
-EXPOSE ${PORT:8080}
+EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "java $JAVA_TOOL_OPTIONS -jar app.jar"]
