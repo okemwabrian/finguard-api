@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 
 export default function RequestFeedback({ loading }) {
+  if (!loading) return null;
+  return <LoadingFeedback />;
+}
+
+function LoadingFeedback() {
   const [isSlow, setIsSlow] = useState(false);
 
   useEffect(() => {
-    if (!loading) return undefined;
-
     const timer = window.setTimeout(() => setIsSlow(true), 3000);
     return () => window.clearTimeout(timer);
-  }, [loading]);
-
-  if (!loading) return null;
+  }, []);
 
   return (
     <div className="space-y-4" aria-live="polite">

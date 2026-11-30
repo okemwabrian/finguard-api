@@ -34,7 +34,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Value("${cors.allowed-origins}")
+    @Value("${cors.allowed-origins:}")
     private String allowedOrigins;
 
     @Value("${FRONTEND_URL:}")
@@ -67,14 +67,14 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> patterns = new java.util.ArrayList<>(List.of(
+        List<String> patterns = new ArrayList<>(List.of(
                 "http://localhost:5173",
+                "http://127.0.0.1:5173",
                 "https://*.vercel.app",
                 "https://*.trycloudflare.com"
         ));
-        if (frontendUrl != null && !frontendUrl.isBlank()) {
-            patterns.add(frontendUrl.trim());
-        }
+        addOriginPatterns(patterns, allowedOrigins);
+        addOriginPatterns(patterns, frontendUrl);
         config.setAllowedOriginPatterns(patterns);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
@@ -83,6 +83,18 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
+    }
+
+    private void addOriginPatterns(List<String> patterns, String configuredOrigins) {
+        if (configuredOrigins == null || configuredOrigins.isBlank()) {
+            return;
+        }
+        for (String origin : configuredOrigins.split(",")) {
+            String trimmedOrigin = origin.trim();
+            if (!trimmedOrigin.isEmpty() && !patterns.contains(trimmedOrigin)) {
+                patterns.add(trimmedOrigin);
+            }
+        }
     }
 
     @Bean

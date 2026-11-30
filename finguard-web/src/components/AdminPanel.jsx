@@ -225,7 +225,7 @@ export default function AdminPanel({ onDataChanged }) {
             <span>Compliance & Portfolio Reports Export</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Generate and stream real-time CSV spreadsheets and audit-ready PDF documents
+            Export CSV reports and audit-ready PDF documents
           </p>
         </div>
 

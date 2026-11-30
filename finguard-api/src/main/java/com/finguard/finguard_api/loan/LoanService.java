@@ -280,40 +280,35 @@ public class LoanService {
     }
 
     private User resolveBorrowerAccount(CreateLoanRequest request, User submitter) {
-        if (submitter.getRole().isBorrower()) {
-            ensureBorrowerAccount(submitter, request.borrowerNationalId());
-            return submitter;
-        }
+        if (submitter.getRole().isStaff() || Role.canonical(submitter.getRole()) == Role.ADMIN) {
+            if (request.borrowerId() == null) {
+                throw new IllegalArgumentException("Select a customer account before submitting a loan application.");
+            }
 
-        User borrower;
-        if (request.borrowerId() != null) {
-            borrower = userRepository.findById(request.borrowerId())
+            User borrower = userRepository.findById(request.borrowerId())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Borrower account not found: " + request.borrowerId()));
-        } else {
-            List<User> matchingAccounts = userRepository
-                    .findAllByNationalIdIgnoreCase(request.borrowerNationalId())
-                    .stream()
-                    .filter(User::isActive)
-                    .filter(user -> user.getRole().isBorrower())
-                    .toList();
-            if (matchingAccounts.size() != 1) {
-                throw new IllegalArgumentException(
-                        "A unique active borrower account is required before submitting this loan.");
+            if (!borrower.getRole().isBorrower()) {
+                throw new IllegalArgumentException("Only customer accounts can be selected as another borrower's account.");
             }
-            borrower = matchingAccounts.get(0);
+            ensureBorrowerAccount(borrower, request.borrowerNationalId());
+            return borrower;
         }
 
-        ensureBorrowerAccount(borrower, request.borrowerNationalId());
-        return borrower;
+        if (request.borrowerId() != null && !request.borrowerId().equals(submitter.getId())) {
+            throw new AccessDeniedException("Only staff can submit a loan on behalf of another customer.");
+        }
+        ensureBorrowerAccount(submitter, request.borrowerNationalId());
+        return submitter;
     }
 
     private void ensureBorrowerAccount(User borrower, String requestedNationalId) {
-        if (!borrower.isActive() || !borrower.getRole().isBorrower()) {
-            throw new IllegalArgumentException("An active borrower account is required to submit a loan.");
+        if (!borrower.isActive()) {
+            throw new IllegalArgumentException("An active account is required to submit a loan.");
         }
         String accountNationalId = borrower.getNationalId();
         if (accountNationalId != null && !accountNationalId.isBlank()
+                && requestedNationalId != null && !requestedNationalId.isBlank()
                 && !accountNationalId.equalsIgnoreCase(requestedNationalId)) {
             throw new IllegalArgumentException("Borrower details do not match the linked borrower account.");
         }

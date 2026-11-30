@@ -72,18 +72,18 @@ export default function HeroSection() {
         <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
           <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 shadow-sm text-slate-700">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            Live What-If Simulator
+            Loan estimate
           </span>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight">
             Instant loans.<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500">
+            <span className="text-emerald-700">
               Transparent pricing, disbursed to your bank.
             </span>
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            Simulate your loan in real time: principal, facility fee, 20% excise duty, net disbursement, and a full
+            Estimate your loan costs: principal, facility fee, 20% excise duty, net disbursement, and a full
             reducing-balance repayment calendar. Direct Bank Transfer / Instant Disbursement — no mobile-money wallet
             or STK push required.
           </p>
@@ -109,14 +109,11 @@ export default function HeroSection() {
 
         <div className="lg:col-span-6 relative">
           <div className="card-3d relative rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-slate-200 overflow-hidden">
-            <div className="absolute -top-16 -right-16 w-64 h-64 bg-amber-200/40 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10 space-y-6">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                   <Calculator className="w-5 h-5 text-indigo-600" />
-                  Live What-If Simulator
+                  Loan estimate
                 </h3>
                 {offline ? (
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
@@ -124,7 +121,7 @@ export default function HeroSection() {
                   </span>
                 ) : (
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                    Live API
+                    API estimate
                   </span>
                 )}
               </div>

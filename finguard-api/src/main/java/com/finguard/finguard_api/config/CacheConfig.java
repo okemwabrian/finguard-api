@@ -19,6 +19,7 @@ public class CacheConfig {
     public static final String CACHE_LOAN_DETAILS = "loan_details";
     public static final String CACHE_LOAN_STATS = "loan_stats";
     public static final String CACHE_ADMIN_USERS = "admin_users";
+    public static final String CACHE_SITE_SETTINGS = "siteSettings";
 
     @Bean
     public CacheManager cacheManager() {
@@ -32,7 +33,8 @@ public class CacheConfig {
                 CACHE_MY_LOANS,
                 CACHE_LOAN_DETAILS,
                 CACHE_LOAN_STATS,
-                CACHE_ADMIN_USERS
+                CACHE_ADMIN_USERS,
+                CACHE_SITE_SETTINGS
         ));
         return cacheManager;
     }

@@ -64,10 +64,10 @@ flowchart TD
 ## 🔄 End-to-End Workflow & Separation of Duties
 
 To prevent insider fraud and regulatory non-compliance, FinGuard enforces the **Four-Eyes Principle**:
-1. **Loan Officers** can onboard borrowers and submit applications.
+1. Authenticated `USER`, `STAFF`, and `ADMIN` accounts can submit applications for themselves; staff can link a separate customer account when applying on that customer's behalf.
 2. Applications are automatically scored in real time by **Google Gemini AI**.
-3. **Credit Analysts** independently review the application, score, and borrower financials.
-4. An officer **cannot review or approve loans they submitted**.
+3. `STAFF` and `ADMIN` independently review the application, score, and borrower financials.
+4. A staff member **cannot review or approve loans they submitted**.
 
 ```mermaid
 sequenceDiagram
@@ -203,7 +203,7 @@ JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
 JWT_EXPIRATION_MS=86400000
 GEMINI_API_KEY=your_actual_gemini_api_key
 GEMINI_MODEL=gemini-3.8-flash
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4200
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:4200
 MAIL_HOST=smtp.your-provider.com
 MAIL_PORT=587
 MAIL_USERNAME=your_smtp_username
@@ -232,7 +232,7 @@ Run tests and start the API:
 ### 3. Frontend Setup (React SPA)
 
 ```bash
-cd finguard-frontend
+cd ../finguard-web
 
 # Install dependencies
 npm install
@@ -242,7 +242,14 @@ npm run dev
 ```
 
 * **Frontend Dashboard**: `http://localhost:5173`
-* Communicates directly with backend at `http://localhost:8080` (CORS pre-configured).
+* Local API requests use `/api` and are proxied to `http://127.0.0.1:8080`.
+* Verify the API and database at `http://127.0.0.1:8080/api/health`.
+
+### Render + Neon and Vercel
+
+Configure the Render API service with `DB_HOST`, `DB_PORT=5432`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DB_SSL_MODE=require` for Neon, plus a strong `JWT_SECRET` and `JWT_EXPIRATION_MS`. Set `FRONTEND_URL` and/or `CORS_ALLOWED_ORIGINS` to the deployed Vercel site origin. Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` to enable general Gemini answers; the API can start without the Gemini key, but chat returns a clear configuration error.
+
+In Vercel, set `VITE_API_URL` to the Render API origin (without `/api`) for Preview and Production, then redeploy so the value is included in the frontend build. The API root `/` is not public; use `/api/health` to check availability and database connectivity. Vercel's SPA fallback is not an API proxy.
 
 ---
 
@@ -273,10 +280,27 @@ Spins up both PostgreSQL 18 and the multi-stage, non-root FinGuard API container
 | `GET` | `/api/admin/users` | `ADMIN` | Returns a paginated list of users. |
 | `PATCH` | `/api/admin/users/{id}/status` | `ADMIN` | Activates or suspends an account (self-suspension guarded). |
 
+### 🌐 Public Site Settings and Assistant
+| Method | Endpoint | Required Role | Description |
+|---|---|---|---|
+| `GET` | `/api/public/site-settings` | Public | Returns cached default-tenant contact details and up to 8 home-page image cards. |
+| `PUT` | `/api/admin/site-settings` | `ADMIN` | Updates public contact details and image cards; changes are audited and the cache is evicted. |
+| `GET` | `/api/ai/status` | Authenticated | Reports Gemini configuration without exposing the API key. |
+| `POST` | `/api/ai/chat` | `USER`, `STAFF`, `ADMIN` | Answers general questions through the backend Gemini integration. |
+
+### 👤 Staff Customer Care (`/api/staff/users`)
+| Method | Endpoint | Required Role | Description |
+|---|---|---|---|
+| `GET` | `/api/staff/users` | `STAFF`, `ADMIN` | Paginated user directory with optional name/email search. |
+| `GET` | `/api/staff/users/borrowers` | `STAFF`, `ADMIN` | Paginated active borrower picker with optional name/email search. |
+| `POST` | `/api/staff/users` | `STAFF`, `ADMIN` | Creates a borrower account with a one-time generated password when none is provided. |
+| `GET` | `/api/staff/users/{id}/overview` | `STAFF`, `ADMIN` | Customer profile, linked loans, and chronological audit activity. |
+| `PATCH` | `/api/staff/users/{id}` | `STAFF`, `ADMIN` | Correct customer profile/contact fields and active status; changes are audited. |
+
 ### 📝 Loan Applications (`/api/loans`)
 | Method | Endpoint | Required Role | Description |
 |---|---|---|---|
-| `POST` | `/api/loans` | `USER`, `STAFF`, `ADMIN` | Requires authentication and an active borrower account; creates a PENDING application. |
+| `POST` | `/api/loans` | `USER`, `STAFF`, `ADMIN` | Uses the authenticated account by default; staff may specify `borrowerId` to submit for another customer. |
 | `GET` | `/api/loans` | `STAFF`, `ADMIN` | Returns paginated loans with borrower and reviewer details. |
 | `GET` | `/api/loans/{id}` | `USER`, `STAFF`, `ADMIN` | Fetches a loan; borrower access is ownership-checked. |
 | `PATCH` | `/api/loans/{id}/status` | `STAFF`, `ADMIN` | Reviews and approves or rejects a loan. |

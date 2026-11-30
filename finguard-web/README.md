@@ -1,16 +1,21 @@
-# React + Vite
+# FinGuard Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React SPA built with Vite.
 
-Currently, two official plugins are available:
+## API configuration
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Local development can leave `VITE_API_URL` unset. Requests use the relative `/api` path and Vite proxies it to `http://127.0.0.1:8080`.
+- In Vercel, set `VITE_API_URL` to the Render API origin (for example, `https://your-api.onrender.com`) for **Preview and Production**, then redeploy. It is a build-time setting; do not append `/api`.
+- If the production value is missing, the app displays a setup notice and stops API calls from falling through to Vercel's SPA rewrite.
+- Check the API at `https://your-api.onrender.com/api/health`; a healthy response includes `status: UP` and `database: PostgreSQL Connected`. The API root `/` is not a public route and may return 403.
+- Vercel serves the SPA fallback and sets `Cross-Origin-Opener-Policy: same-origin-allow-popups` for Google OAuth.
 
-## React Compiler
+The Gemini assistant runs through the backend. Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in the Render service environment; the API starts without a key, but `/api/ai/chat` reports that Gemini is not configured until one is supplied.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development and verification
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm run dev
+npm run lint
+npm run build
+```

@@ -1,5 +1,6 @@
 package com.finguard.finguard_api.user;
 
+import com.finguard.finguard_api.audit.AuditLogService;
 import com.finguard.finguard_api.security.JwtService;
 import com.finguard.finguard_api.user.dto.LoginResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,11 +35,14 @@ class GoogleAuthControllerTest {
     @Mock
     private GoogleIdTokenVerifier googleIdTokenVerifier;
 
+    @Mock
+    private AuditLogService auditLogService;
+
     private GoogleAuthController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new GoogleAuthController(userRepository, passwordEncoder, jwtService, googleIdTokenVerifier);
+        controller = new GoogleAuthController(userRepository, passwordEncoder, jwtService, googleIdTokenVerifier, auditLogService);
         ReflectionTestUtils.setField(controller, "googleClientId", "client-123");
     }
 
@@ -70,6 +74,7 @@ class GoogleAuthControllerTest {
         assertEquals(user.getPhone(), body.phone());
         assertEquals(user.getNationalId(), body.nationalId());
         assertFalse(body.mustChangePassword());
+        verify(auditLogService).record("USER_LOGIN", "USER", user.getId(), user, "Successful Google login");
     }
 
     @Test

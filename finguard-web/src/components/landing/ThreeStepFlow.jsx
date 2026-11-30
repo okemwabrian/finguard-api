@@ -8,21 +8,18 @@ const steps = [
     title: 'Verify ID & Bank Statement',
     desc: 'Upload your national ID and latest bank statement. Documents are encrypted and never shared with third parties.',
     icon: User,
-    color: 'from-indigo-500 to-blue-600',
   },
   {
     number: '02',
     title: 'Quick Eligibility Check',
     desc: 'FinGuard reviews your application in seconds based on your income and existing commitments — no hard CRB check.',
     icon: Bot,
-    color: 'from-amber-500 to-orange-500',
   },
   {
     number: '03',
     title: 'Direct Bank Disbursement',
     desc: 'Approved funds land in your bank account via Direct Bank Transfer / Instant Disbursement — no STK push, no mobile wallet.',
     icon: SendHorizontal,
-    color: 'from-rose-500 to-red-600',
   },
 ];
 
@@ -65,7 +62,7 @@ export default function ThreeStepFlow() {
               className="card-3d rounded-3xl p-6 sm:p-8 border border-slate-200 bg-white shadow-sm flex flex-col h-full"
             >
               <div className="flex items-center justify-between mb-5">
-                <div className={`p-3 rounded-xl bg-gradient-to-br ${step.color} text-white shadow-lg`}>
+                <div className="p-3 rounded-xl bg-emerald-700 text-white">
                   {step.icon === User ? (
                     <User className="w-5 h-5" />
                   ) : step.icon === Bot ? (
@@ -74,12 +71,12 @@ export default function ThreeStepFlow() {
                     <SendHorizontal className="w-5 h-5" />
                   )}
                 </div>
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">{step.number}</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">{step.number}</span>
               </div>
               <h3 className="text-lg font-bold text-slate-900 mb-2">{step.title}</h3>
               <p className="text-slate-600 text-sm mb-6 flex-1">{step.desc}</p>
-              <div className={`w-full h-12 rounded-full border ${step.color} flex items-center px-2`}>
-                <div className={`h-full rounded-full bg-gradient-to-r ${step.color} w-[var(--fill, 0%)]`} style={{ '--fill': i === 0 ? '100%' : '0%' }} />
+              <div className="w-full h-2 rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-emerald-600 w-[var(--fill, 0%)]" style={{ '--fill': i === 0 ? '100%' : '0%' }} />
               </div>
               {i === 1 && (
                 <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">

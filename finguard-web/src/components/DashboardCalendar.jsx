@@ -253,7 +253,7 @@ export default function DashboardCalendar({ mode = 'borrower', loans = [] }) {
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {selectedKey}
               </span>
-              {loading && <span className="text-[11px] text-indigo-500">Syncing...</span>}
+              {loading && <span className="text-[11px] text-indigo-500">Refreshing…</span>}
             </div>
 
             {selectedEvents.length === 0 ? (

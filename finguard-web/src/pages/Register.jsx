@@ -38,7 +38,7 @@ export default function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Apply for loans and track your applications in real time"
+      subtitle="Apply for loans and check the progress of your applications"
     >
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">

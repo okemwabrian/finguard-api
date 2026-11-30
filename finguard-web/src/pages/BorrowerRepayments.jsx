@@ -127,7 +127,7 @@ export default function BorrowerRepayments() {
 
         {/* Next Due Highlight Banner */}
         {nextInstallment && nextLoan ? (
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="p-6 rounded-2xl bg-emerald-800 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-indigo-300 text-xs font-semibold uppercase tracking-wider">
                 <Clock className="w-4 h-4" />

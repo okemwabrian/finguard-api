@@ -14,6 +14,8 @@ const WorkspaceDashboard = lazy(() => import('./pages/WorkspaceDashboard'));
 const ApplyPage = lazy(() => import('./pages/ApplyPage'));
 const LoansPage = lazy(() => import('./pages/LoansPage'));
 const StaffPage = lazy(() => import('./pages/StaffPage'));
+const StaffCustomersPage = lazy(() => import('./pages/StaffCustomersPage'));
+const StaffCustomerDetailPage = lazy(() => import('./pages/StaffCustomerDetailPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const BorrowerLoanDetail = lazy(() => import('./pages/BorrowerLoanDetail'));
 const BorrowerRepayments = lazy(() => import('./pages/BorrowerRepayments'));
@@ -71,8 +73,11 @@ function AppRoutes() {
             <Route path="/loans" element={<LoansPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/calculator" element={<InterestCalculator />} />
+            <Route path="/assistant" element={<UserAssistantPage showBorrowerNavbar={false} />} />
             <Route element={<RoleRoute roles={['STAFF', 'ADMIN']} />}>
               <Route path="/staff" element={<StaffPage />} />
+              <Route path="/staff/customers" element={<StaffCustomersPage />} />
+              <Route path="/staff/customers/:id" element={<StaffCustomerDetailPage />} />
             </Route>
             <Route element={<RoleRoute roles={['ADMIN']} />}>
               <Route path="/admin" element={<AdminPage />} />
@@ -105,10 +110,16 @@ function AppContent() {
 
 export default function App() {
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+  const missingProductionApi = import.meta.env.PROD && !import.meta.env.VITE_API_URL?.trim();
 
   return (
     <ThemeProvider>
       <ToastProvider>
+        {missingProductionApi && (
+          <div role="alert" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-medium text-amber-950">
+            API connection is not configured. Set VITE_API_URL to the Render API origin in Vercel, then rebuild the site.
+          </div>
+        )}
         {googleClientId
           ? <GoogleOAuthProvider clientId={googleClientId}><AppContent /></GoogleOAuthProvider>
           : <AppContent />}

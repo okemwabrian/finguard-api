@@ -386,7 +386,7 @@ export default function BorrowerLoanApply() {
                 </div>
               </div>
 
-              {/* Debt-to-Income (DTI) Live Meter */}
+              {/* Debt-to-Income (DTI) estimate */}
               {incomeNum > 0 && (
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex justify-between items-center text-xs">
@@ -578,7 +578,7 @@ export default function BorrowerLoanApply() {
               </div>
 
               {/* Automated Credit Assessment Notice */}
-              <div className="p-4 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 flex items-start gap-3">
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-100 flex items-start gap-3">
                 <Sparkles className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
                 <div className="text-xs text-indigo-900">
                   <span className="font-bold">Instant Credit Assessment:</span> Upon submission, FinGuard will evaluate your financial ratios and assign an objective 0–100 risk score and tier.

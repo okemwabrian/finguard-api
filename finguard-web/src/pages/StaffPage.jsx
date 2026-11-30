@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Coins, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, ChevronLeft, ChevronRight, Coins, FilePlus2, UserPlus, UsersRound, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
@@ -66,8 +67,23 @@ export default function StaffPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Review queue</h1>
-        <p className="mt-1 text-sm text-slate-500">Review applications, record a decision, then disburse approved loans separately.</p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Review queue</h1>
+            <p className="mt-1 text-sm text-slate-500">Review applications, record a decision, then disburse approved loans separately.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/apply" state={{ createCustomer: true }} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+              <UserPlus {...iconProps} /> Create customer account
+            </Link>
+            <Link to="/apply" className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+              <FilePlus2 {...iconProps} /> New loan application
+            </Link>
+            <Link to="/staff/customers" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <UsersRound {...iconProps} /> Customers
+            </Link>
+          </div>
+        </div>
       </header>
       {loading && <RequestFeedback loading={loading} />}
       {loadError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{loadError.response?.data?.message || 'Could not load the review queue.'}</p>}

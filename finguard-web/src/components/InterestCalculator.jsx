@@ -61,7 +61,7 @@ export default function InterestCalculator({ embedded = false }) {
   const content = (
     <div className="space-y-6 pb-16 md:pb-0">
       {/* Header */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#1e1b4b] via-indigo-900 to-slate-900 text-white shadow-md">
+      <div className="p-5 sm:p-6 rounded-xl bg-emerald-800 text-white shadow-sm">
         <div className="flex items-center gap-2 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-1">
           <Calculator className="w-4 h-4" />
           <span>Repayment & Daily Accrual Planner</span>

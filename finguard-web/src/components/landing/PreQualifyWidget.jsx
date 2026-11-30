@@ -8,10 +8,10 @@ import { prequalifyLocally, money } from './calculations';
 const DEBOUNCE_MS = 400;
 
 const TIER_CLASSES = {
-  PRIME: 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-[0_0_20px_rgba(16,185,129,0.25)]',
-  STANDARD: 'bg-blue-50 text-blue-700 border-blue-200 shadow-[0_0_20px_rgba(59,130,246,0.25)]',
-  STARTER: 'bg-amber-50 text-amber-700 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.25)]',
-  DECLINED: 'bg-rose-50 text-rose-700 border-rose-200 shadow-[0_0_20px_rgba(244,63,94,0.25)]',
+  PRIME: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  STANDARD: 'bg-blue-50 text-blue-700 border-blue-200',
+  STARTER: 'bg-amber-50 text-amber-700 border-amber-200',
+  DECLINED: 'bg-rose-50 text-rose-700 border-rose-200',
 };
 
 function tierClasses(tier) {
@@ -70,9 +70,6 @@ export default function PreQualifyWidget() {
       </motion.div>
 
       <div className="max-w-xl mx-auto card-3d rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-slate-200 relative overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-64 h-64 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
-
         <div className="relative z-10 space-y-6">
           {/* Gauge */}
           <motion.div
@@ -99,8 +96,8 @@ export default function PreQualifyWidget() {
               />
               <defs>
                 <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#2563eb" />
-                  <stop offset="100%" stopColor="#f59e0b" />
+                  <stop offset="0%" stopColor="#059669" />
+                  <stop offset="100%" stopColor="#047857" />
                 </linearGradient>
               </defs>
             </svg>
@@ -187,7 +184,7 @@ export default function PreQualifyWidget() {
                 <p className="text-slate-600 leading-relaxed">{result.explanation}</p>
               </div>
               {result.financialAdvice && (
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-white to-indigo-50/70 border border-amber-200/80 shadow-xs space-y-1.5">
+                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700">
                     <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
                     <span>Smart Financial Advice</span>

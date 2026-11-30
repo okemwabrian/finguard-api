@@ -32,7 +32,7 @@ public class AnalyticsService {
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
 
-    @Value("${gemini.api.key}")
+    @Value("${gemini.api.key:}")
     private String apiKey;
 
     @Value("${gemini.api.model:gemini-2.5-flash}")

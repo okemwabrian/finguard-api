@@ -122,7 +122,7 @@ export default function AnalyticsPanel() {
   return (
     <div className="space-y-6 pb-16 md:pb-0">
       {/* Header Banner */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#1e1b4b] via-indigo-900 to-slate-900 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 rounded-xl bg-emerald-800 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-1">
             <Sparkles className="w-4 h-4" />
@@ -156,7 +156,7 @@ export default function AnalyticsPanel() {
         )}
       </div>
 
-      {/* Live Summary Charts from /api/analytics/summary */}
+      {/* Summary charts from /api/analytics/summary */}
       {summary && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">

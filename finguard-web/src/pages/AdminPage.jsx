@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, UserPlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Globe2, UserPlus } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import RequestFeedback from '../components/RequestFeedback';
+import PublicSiteSettingsPanel from '../components/PublicSiteSettingsPanel';
 
 const ROLES = ['USER', 'STAFF', 'ADMIN'];
 const iconProps = { className: 'h-4 w-4', strokeWidth: 1.75 };
@@ -17,6 +18,7 @@ export default function AdminPage() {
   const [page, setPage] = useState(0);
   const [form, setForm] = useState({ fullName: '', email: '', temporaryPassword: '', role: 'STAFF' });
   const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState('accounts');
   const {
     data: userPage,
     isPending: loading,
@@ -76,9 +78,19 @@ export default function AdminPage() {
     <div className="space-y-8">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">User administration</h1>
-        <p className="mt-1 text-sm text-slate-500">Manage accounts and assign one of the three platform roles.</p>
+        <p className="mt-1 text-sm text-slate-500">Manage accounts, staff access, and public site details.</p>
       </header>
 
+      <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label="Administration sections">
+        <button type="button" onClick={() => setActiveTab('accounts')} aria-current={activeTab === 'accounts' ? 'page' : undefined} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${activeTab === 'accounts' ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-100'}`}>
+          <UserPlus {...iconProps} /> Accounts
+        </button>
+        <button type="button" onClick={() => setActiveTab('site')} aria-current={activeTab === 'site' ? 'page' : undefined} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${activeTab === 'site' ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-100'}`}>
+          <Globe2 {...iconProps} /> Public site
+        </button>
+      </nav>
+
+      {activeTab === 'accounts' && <div className="space-y-8">
       <form onSubmit={createUser} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 xl:grid-cols-5">
         <h2 className="flex items-center gap-2 font-semibold sm:col-span-2 xl:col-span-5"><UserPlus {...iconProps} /> Add user or staff</h2>
         <input required value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} placeholder="Full name" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
@@ -124,6 +136,9 @@ export default function AdminPage() {
           <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage((current) => current + 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-40">Next <ChevronRight {...iconProps} /></button>
         </div>
       )}
+      </div>}
+
+      {activeTab === 'site' && <PublicSiteSettingsPanel />}
     </div>
   );
 }

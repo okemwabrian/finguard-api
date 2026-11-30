@@ -102,7 +102,7 @@ class LoanServiceTest {
     }
 
     @Test
-    void shouldSubmitLoanWithAiRiskScoreAndAuditLog() {
+    void staffCanSubmitLoanOnBehalfOfAnExplicitCustomerAccount() {
         CreateLoanRequest request = new CreateLoanRequest(
                 "John Kamau",
                 "32456789",
@@ -110,13 +110,15 @@ class LoanServiceTest {
                 new BigDecimal("15000.00"),
                 new BigDecimal("250000.00"),
                 12,
-                "Expand hardware shop"
+                "Expand hardware shop",
+                null,
+                null,
+                borrowerAccount.getId()
         );
 
         when(creditRiskService.assessRisk(any(LoanApplication.class)))
                 .thenReturn(new RiskAssessmentResponse(22, "LOW", "Strong income-to-debt ratio."));
-        when(userRepository.findAllByNationalIdIgnoreCase("32456789"))
-                .thenReturn(List.of(borrowerAccount));
+        when(userRepository.findById(borrowerAccount.getId())).thenReturn(Optional.of(borrowerAccount));
         when(loanRepository.save(any(LoanApplication.class))).thenAnswer(inv -> {
             LoanApplication saved = inv.getArgument(0);
             saved.setId(99L);
@@ -137,19 +139,21 @@ class LoanServiceTest {
     }
 
     @Test
-    void shouldRequireAnExistingBorrowerAccountForNewLoan() {
+    void staffCannotSubmitOnBehalfOfAnotherCustomerWithoutAnExplicitAccountId() {
         CreateLoanRequest request = new CreateLoanRequest(
                 "John Kamau", "32456789",
                 new BigDecimal("120000.00"), new BigDecimal("15000.00"),
-                new BigDecimal("250000.00"), 12, "Expand hardware shop"
+                new BigDecimal("250000.00"), 12, "Expand hardware shop",
+                null, null, 999L
         );
+        when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> loanService.submitLoan(request, loanOfficer)
         );
 
-        assertTrue(exception.getMessage().contains("borrower account"));
+        assertTrue(exception.getMessage().contains("Borrower account not found"));
         verify(loanRepository, never()).save(any());
         verify(creditRiskService, never()).assessRisk(any());
     }
@@ -173,6 +177,43 @@ class LoanServiceTest {
 
         assertEquals(borrowerAccount.getId(), response.borrowerId());
         verify(userRepository, never()).findAllByNationalIdIgnoreCase(anyString());
+    }
+
+    @Test
+    void borrowerCannotSubmitForAnotherCustomerAccount() {
+        CreateLoanRequest request = new CreateLoanRequest(
+                "John Kamau", "32456789",
+                new BigDecimal("120000.00"), new BigDecimal("15000.00"),
+                new BigDecimal("250000.00"), 12, "Expand hardware shop",
+                null, null, 999L
+        );
+
+        assertThrows(
+                org.springframework.security.access.AccessDeniedException.class,
+                () -> loanService.submitLoan(request, borrowerAccount)
+        );
+        verify(userRepository, never()).findById(any());
+        verify(creditRiskService, never()).assessRisk(any());
+        verify(loanRepository, never()).save(any());
+    }
+
+    @Test
+    void staffCannotSubmitWithoutSelectingABorrowerAccount() {
+        CreateLoanRequest request = new CreateLoanRequest(
+                "Jane Officer", "STAFF-ID",
+                new BigDecimal("120000.00"), new BigDecimal("15000.00"),
+                new BigDecimal("250000.00"), 12, "Personal use"
+        );
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> loanService.submitLoan(request, loanOfficer)
+        );
+
+        assertTrue(exception.getMessage().contains("Select a customer account"));
+        verify(userRepository, never()).findById(any());
+        verify(creditRiskService, never()).assessRisk(any());
+        verify(loanRepository, never()).save(any());
     }
 
     @Test

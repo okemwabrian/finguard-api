@@ -8,7 +8,9 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "audit_logs", indexes = {
         @Index(name = "idx_audit_entity_id", columnList = "entityId"),
-        @Index(name = "idx_audit_timestamp", columnList = "timestamp")
+        @Index(name = "idx_audit_timestamp", columnList = "timestamp"),
+        @Index(name = "idx_audit_entity_type_id", columnList = "entityType, entityId"),
+        @Index(name = "idx_audit_actor_email_timestamp", columnList = "performedByEmail, timestamp")
 })
 @Getter
 @Builder

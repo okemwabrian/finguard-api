@@ -1,11 +1,17 @@
 import axios from 'axios';
 
+const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const productionApiMissing = import.meta.env.PROD && !apiBaseUrl;
+
 const api = axios.create({
-  baseURL: (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, ''),
+  baseURL: apiBaseUrl,
   headers: { 'Content-Type': 'application/json' },
 });
 
 api.interceptors.request.use((config) => {
+  if (productionApiMissing) {
+    return Promise.reject(new Error('The production API is not configured. Set VITE_API_URL to the Render API origin in Vercel and rebuild.'));
+  }
   const token = localStorage.getItem('finguard_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

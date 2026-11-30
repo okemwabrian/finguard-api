@@ -1,5 +1,6 @@
 package com.finguard.finguard_api.user;
 
+import com.finguard.finguard_api.audit.AuditLogService;
 import com.finguard.finguard_api.security.JwtService;
 import com.finguard.finguard_api.user.dto.ChangePasswordRequest;
 import com.finguard.finguard_api.user.dto.LoginRequest;
@@ -25,6 +26,7 @@ public class AuthController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AuditLogService auditLogService;
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
@@ -53,6 +55,7 @@ public class AuthController {
         }
 
         String token = jwtService.generateToken(user);
+        auditLogService.record("USER_LOGIN", "USER", user.getId(), user, "Successful email/password login");
         return ResponseEntity.ok(LoginResponse.from(token, user));
     }
 

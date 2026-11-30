@@ -23,10 +23,10 @@ public class CreditRiskService {
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
-    @Value("${gemini.api.key}")
+    @Value("${gemini.api.key:}")
     private String apiKey;
 
-    @Value("${gemini.api.model}")
+    @Value("${gemini.api.model:gemini-2.5-flash}")
     private String model;
 
     public CreditRiskService(ObjectMapper objectMapper) {

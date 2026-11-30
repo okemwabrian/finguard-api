@@ -30,7 +30,7 @@ export function ToastProvider({ children }) {
     success: 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/90 dark:border-emerald-800 dark:text-emerald-100',
     error: 'border-rose-200 bg-rose-50 text-rose-900 dark:bg-rose-950/90 dark:border-rose-800 dark:text-rose-100',
     warning: 'border-amber-200 bg-amber-50 text-amber-900 dark:bg-amber-950/90 dark:border-amber-800 dark:text-amber-100',
-    info: 'border-indigo-200 bg-indigo-50 text-indigo-900 dark:bg-indigo-950/90 dark:border-indigo-800 dark:text-indigo-100',
+    info: 'border-emerald-200 bg-emerald-50 text-emerald-900',
   };
 
   return (
@@ -41,7 +41,7 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium transition-all ${
+            className={`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-md text-xs font-medium transition-all ${
               styles[t.type] || styles.info
             }`}
           >

@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FilePlus2, Files, ClipboardCheck, Users, LogOut } from 'lucide-react';
+import { LayoutDashboard, FilePlus2, Files, ClipboardCheck, Users, LogOut, Globe2, ContactRound, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const iconProps = { className: 'h-4 w-4 shrink-0', strokeWidth: 1.75 };
@@ -13,8 +13,11 @@ export default function WorkspaceLayout() {
     { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { to: '/apply', label: 'Apply', icon: FilePlus2 },
     { to: '/loans', label: 'Loans', icon: Files },
+    { to: '/assistant', label: 'Assistant', icon: MessageCircle },
     ...(isStaff ? [{ to: '/staff', label: 'Review queue', icon: ClipboardCheck }] : []),
+    ...(isStaff ? [{ to: '/staff/customers', label: 'Customers', icon: ContactRound }] : []),
     ...(user?.role === 'ADMIN' ? [{ to: '/admin', label: 'Administration', icon: Users }] : []),
+    ...(isStaff ? [{ to: '/', label: 'Public site', icon: Globe2 }] : []),
   ];
 
   const handleLogout = () => {
@@ -32,7 +35,7 @@ export default function WorkspaceLayout() {
               key={to}
               to={to}
               className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
+                isActive ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               <Icon {...iconProps} />
@@ -62,7 +65,7 @@ export default function WorkspaceLayout() {
               key={to}
               to={to}
               className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-xs font-medium ${
-                isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                isActive ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600'
               }`}
             >
               <Icon {...iconProps} />
@@ -73,6 +76,13 @@ export default function WorkspaceLayout() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 pb-10 sm:px-6 lg:ml-60 lg:px-8 lg:py-9">
+        <div className="mb-6 hidden justify-end lg:flex">
+          {isStaff && (
+            <Link to="/" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-800">
+              <Globe2 {...iconProps} /> View public site
+            </Link>
+          )}
+        </div>
         <Outlet />
       </main>
     </div>

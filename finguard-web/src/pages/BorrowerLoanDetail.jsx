@@ -400,7 +400,7 @@ export default function BorrowerLoanDetail() {
           </div>
 
           {/* AI Risk Card */}
-          <div className="bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div className="bg-emerald-800 text-white rounded-xl p-6 shadow-sm flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-1.5 text-indigo-300 text-[11px] font-semibold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />

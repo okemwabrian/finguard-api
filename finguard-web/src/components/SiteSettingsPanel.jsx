@@ -6,7 +6,7 @@ const initialConfig = {
   heroModel: 'VAULT_3D',
   heroBadge: 'Intelligent Credit & Digital Lending',
   heroTitle: 'Modern Lending, Built on Trust',
-  heroSubtitle: 'Apply for personal or business financing in minutes. FinGuard pairs real-time credit risk scoring with transparent disbursement tracking, daily interest clarity, and instant digital receipts.',
+  heroSubtitle: 'Apply for personal or business financing in minutes. FinGuard pairs clear credit reviews with transparent disbursement tracking, daily interest clarity, and digital receipts.',
 };
 
 const models = [

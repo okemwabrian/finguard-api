@@ -101,9 +101,9 @@ export default function LoanOfficerPanel({ onLoanSubmitted }) {
         </div>
       )}
 
-      {/* Live AI Risk Assessment Result Notification */}
+      {/* AI risk assessment result notification */}
       {latestResult && (
-        <div className="bg-gradient-to-r from-indigo-50 via-sky-50 to-emerald-50 border border-indigo-200 shadow-xs rounded-xl p-5 relative">
+        <div className="bg-emerald-50 border border-emerald-200 shadow-xs rounded-xl p-5 relative">
           <button
             onClick={() => setLatestResult(null)}
             className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"

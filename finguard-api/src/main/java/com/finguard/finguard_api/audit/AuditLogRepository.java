@@ -13,6 +13,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     Page<AuditLog> findByEntityIdOrderByTimestampDesc(Long entityId, Pageable pageable);
     Page<AuditLog> findAllByOrderByTimestampDesc(Pageable pageable);
     List<AuditLog> findTop30ByPerformedByEmailOrderByTimestampDesc(String email);
+    List<AuditLog> findByEntityTypeAndEntityIdOrderByTimestampAsc(String entityType, Long entityId);
+    List<AuditLog> findByEntityTypeAndEntityIdInOrderByTimestampAsc(String entityType, List<Long> entityIds);
+    List<AuditLog> findByPerformedByEmailIgnoreCaseOrderByTimestampAsc(String email);
 
     @Query("SELECT a FROM AuditLog a WHERE " +
            "(:from IS NULL OR a.timestamp >= :from) AND " +
