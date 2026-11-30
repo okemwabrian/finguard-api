@@ -55,7 +55,7 @@ public class RegistrationController {
                 "token", token,
                 "email", saved.getEmail(),
                 "fullName", saved.getFullName(),
-                "role", saved.getRole().name(),
+                "role", Role.canonical(saved.getRole()).name(),
                 "phone", saved.getPhone() != null ? saved.getPhone() : "",
                 "nationalId", saved.getNationalId() != null ? saved.getNationalId() : "",
                 "mustChangePassword", false

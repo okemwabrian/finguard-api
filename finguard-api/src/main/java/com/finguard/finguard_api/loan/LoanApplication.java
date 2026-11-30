@@ -10,7 +10,11 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "loan_applications", indexes = {
         @Index(name = "idx_loan_status", columnList = "status"),
+        @Index(name = "idx_loan_status_created_at", columnList = "status,createdAt"),
         @Index(name = "idx_loan_submitted_by", columnList = "submitted_by_id"),
+        @Index(name = "idx_loan_submitter_created_at", columnList = "submitted_by_id,createdAt"),
+        @Index(name = "idx_loan_borrower", columnList = "borrower_id"),
+        @Index(name = "idx_loan_borrower_created_at", columnList = "borrower_id,createdAt"),
         @Index(name = "idx_loan_created_at", columnList = "createdAt")
 })
 @Getter
@@ -41,6 +45,8 @@ public class LoanApplication {
 
     @Column(precision = 15, scale = 2)
     private BigDecimal approvedAmount;
+
+    private LocalDateTime approvedAt;
 
     @Builder.Default
     @Column(precision = 15, scale = 2, columnDefinition = "numeric(15,2) default 0.00")
@@ -99,6 +105,9 @@ public class LoanApplication {
 
     @PrePersist
     protected void onCreate() {
+        if (this.borrower == null) {
+            throw new IllegalStateException("A borrower account is required for every new loan application.");
+        }
         if (this.termMonths == null && this.repaymentMonths != null) {
             this.termMonths = this.repaymentMonths;
         } else if (this.repaymentMonths == null && this.termMonths != null) {

@@ -53,15 +53,7 @@ public class AuthController {
         }
 
         String token = jwtService.generateToken(user);
-        return ResponseEntity.ok(new LoginResponse(
-                token,
-                user.getEmail(),
-                user.getFullName(),
-                user.getRole(),
-                user.isMustChangePassword(),
-                user.getPhone(),
-                user.getNationalId()
-        ));
+        return ResponseEntity.ok(LoginResponse.from(token, user));
     }
 
     @PostMapping("/change-password")

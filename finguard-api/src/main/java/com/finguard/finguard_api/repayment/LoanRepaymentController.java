@@ -22,7 +22,7 @@ public class LoanRepaymentController {
     private final RepaymentScheduleService repaymentScheduleService;
 
     @PostMapping("/api/loans/{id}/payments")
-    @PreAuthorize("hasAnyRole('CREDIT_ANALYST', 'ADMIN', 'LOAN_OFFICER', 'USER', 'BORROWER')")
+    @PreAuthorize("hasAnyRole('USER', 'STAFF', 'ADMIN')")
     public ResponseEntity<InstallmentResponse> recordPayment(
             @PathVariable Long id,
             @Valid @RequestBody RecordPaymentRequest request,
@@ -32,7 +32,7 @@ public class LoanRepaymentController {
     }
 
     @GetMapping("/api/loans/{id}/payments")
-    @PreAuthorize("hasAnyRole('ADMIN', 'CREDIT_ANALYST', 'LOAN_OFFICER', 'AUDITOR', 'BORROWER', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<Page<InstallmentResponse>> getPayments(
             @PathVariable Long id,
             @AuthenticationPrincipal User currentUser,
@@ -42,7 +42,7 @@ public class LoanRepaymentController {
     }
 
     @GetMapping("/api/loans/{id}/schedule")
-    @PreAuthorize("hasAnyRole('ADMIN', 'CREDIT_ANALYST', 'LOAN_OFFICER', 'AUDITOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<ScheduleSummaryResponse> getStaffSchedule(
             @PathVariable Long id,
             @AuthenticationPrincipal User currentUser
@@ -51,7 +51,7 @@ public class LoanRepaymentController {
     }
 
     @GetMapping("/api/loans/delinquent")
-    @PreAuthorize("hasAnyRole('ADMIN', 'CREDIT_ANALYST', 'LOAN_OFFICER', 'AUDITOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<Page<LoanResponse>> getDelinquentLoans(
             @PageableDefault(size = 15) Pageable pageable
     ) {

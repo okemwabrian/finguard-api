@@ -13,6 +13,7 @@ import com.finguard.finguard_api.notification.NotificationType;
 import com.finguard.finguard_api.repayment.RepaymentScheduleService;
 import com.finguard.finguard_api.user.Role;
 import com.finguard.finguard_api.user.User;
+import com.finguard.finguard_api.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -35,6 +36,7 @@ public class LoanService {
     private final CreditRiskService creditRiskService;
     private final RepaymentScheduleService repaymentScheduleService;
     private final NotificationService notificationService;
+    private final UserRepository userRepository;
 
     @Transactional
     @Caching(evict = {
@@ -45,6 +47,7 @@ public class LoanService {
     public LoanResponse submitLoan(CreateLoanRequest request, User loanOfficer) {
         Integer term = request.termMonths() != null ? request.termMonths() : request.repaymentMonths();
         BigDecimal rate = request.interestRate() != null ? request.interestRate() : new BigDecimal("12.00");
+        User borrower = resolveBorrowerAccount(request, loanOfficer);
 
         LoanApplication loan = LoanApplication.builder()
                 .borrowerName(request.borrowerName())
@@ -58,11 +61,8 @@ public class LoanService {
                 .purpose(request.purpose())
                 .status(LoanStatus.PENDING)
                 .submittedBy(loanOfficer)
+                .borrower(borrower)
                 .build();
-
-        if (loanOfficer.getRole() == Role.BORROWER || loanOfficer.getRole() == Role.USER) {
-            loan.setBorrower(loanOfficer);
-        }
 
         RiskAssessmentResponse risk = creditRiskService.assessRisk(loan);
         loan.setAiRiskScore(risk.riskScore());
@@ -124,6 +124,9 @@ public class LoanService {
                     ? request.approvedAmount()
                     : loan.getRequestedAmount();
             loan.setApprovedAmount(approvedAmt);
+            if (loan.getApprovedAt() == null) {
+                loan.setApprovedAt(java.time.LocalDateTime.now());
+            }
         }
 
         LoanApplication updated = loanRepository.save(loan);
@@ -149,7 +152,7 @@ public class LoanService {
                 updated.getId()
         );
 
-        if (updated.getSubmittedBy().getRole() == Role.LOAN_OFFICER && !updated.getSubmittedBy().getId().equals(analyst.getId())) {
+        if (updated.getSubmittedBy().getRole().isStaff() && !updated.getSubmittedBy().getId().equals(analyst.getId())) {
             notificationService.sendNotification(
                     updated.getSubmittedBy(),
                     NotificationType.LOAN_STATUS_CHANGED,
@@ -178,15 +181,17 @@ public class LoanService {
         }
 
         BigDecimal approved = loan.getApprovedAmount() != null ? loan.getApprovedAmount() : loan.getRequestedAmount();
-        BigDecimal currentDisbursed = loan.getDisbursedAmount() != null ? loan.getDisbursedAmount() : BigDecimal.ZERO;
-        BigDecimal nextDisbursed = currentDisbursed.add(amount);
-
-        if (nextDisbursed.compareTo(approved) > 0) {
-            throw new IllegalStateException("Disbursement total (" + nextDisbursed + ") cannot exceed approved amount (" + approved + ").");
+        if (amount == null || amount.compareTo(approved) != 0
+                || (loan.getDisbursedAmount() != null && loan.getDisbursedAmount().compareTo(BigDecimal.ZERO) > 0)) {
+            throw new IllegalArgumentException("The full approved amount must be disbursed in one action.");
         }
 
-        loan.setDisbursedAmount(nextDisbursed);
+        if (loan.getApprovedAt() == null) {
+            loan.setApprovedAt(java.time.LocalDateTime.now());
+        }
+        loan.setDisbursedAmount(approved);
         loan.setDisbursedAt(java.time.LocalDateTime.now());
+        loan.setStatus(LoanStatus.DISBURSED);
         LoanApplication saved = loanRepository.save(loan);
 
         auditLogService.record(
@@ -194,7 +199,7 @@ public class LoanService {
                 "LOAN_APPLICATION",
                 saved.getId(),
                 staff,
-                "Disbursed KES " + amount + " (Total disbursed: KES " + nextDisbursed + " / " + approved + "). Ref: " + (reference != null ? reference : "N/A")
+                "Disbursed KES " + amount + " (Approved amount: KES " + approved + "). Ref: " + (reference != null ? reference : "N/A")
         );
 
         User borrowerRecipient = saved.getBorrower() != null ? saved.getBorrower() : saved.getSubmittedBy();
@@ -202,7 +207,7 @@ public class LoanService {
                 borrowerRecipient,
                 NotificationType.LOAN_STATUS_CHANGED,
                 "Loan Funds Disbursed (#" + saved.getId() + ")",
-                "KES " + amount + " has been disbursed for your loan #" + saved.getId() + ". Total disbursed: KES " + nextDisbursed + " of KES " + approved + ".",
+                "KES " + amount + " has been disbursed for your loan #" + saved.getId() + ".",
                 saved.getId()
         );
 
@@ -224,6 +229,9 @@ public class LoanService {
                 || loan.getSubmittedBy().getId().equals(borrower.getId());
         if (!isOwner) {
             throw new AccessDeniedException("Access denied: You do not own this loan application.");
+        }
+        if (loan.getBorrower() == null) {
+            throw new IllegalStateException("A borrower account is required to resubmit a loan application.");
         }
 
         if (loan.getStatus() != LoanStatus.CORRECTION_REQUIRED) {
@@ -271,8 +279,48 @@ public class LoanService {
         return LoanResponse.from(saved);
     }
 
+    private User resolveBorrowerAccount(CreateLoanRequest request, User submitter) {
+        if (submitter.getRole().isBorrower()) {
+            ensureBorrowerAccount(submitter, request.borrowerNationalId());
+            return submitter;
+        }
+
+        User borrower;
+        if (request.borrowerId() != null) {
+            borrower = userRepository.findById(request.borrowerId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Borrower account not found: " + request.borrowerId()));
+        } else {
+            List<User> matchingAccounts = userRepository
+                    .findAllByNationalIdIgnoreCase(request.borrowerNationalId())
+                    .stream()
+                    .filter(User::isActive)
+                    .filter(user -> user.getRole().isBorrower())
+                    .toList();
+            if (matchingAccounts.size() != 1) {
+                throw new IllegalArgumentException(
+                        "A unique active borrower account is required before submitting this loan.");
+            }
+            borrower = matchingAccounts.get(0);
+        }
+
+        ensureBorrowerAccount(borrower, request.borrowerNationalId());
+        return borrower;
+    }
+
+    private void ensureBorrowerAccount(User borrower, String requestedNationalId) {
+        if (!borrower.isActive() || !borrower.getRole().isBorrower()) {
+            throw new IllegalArgumentException("An active borrower account is required to submit a loan.");
+        }
+        String accountNationalId = borrower.getNationalId();
+        if (accountNationalId != null && !accountNationalId.isBlank()
+                && !accountNationalId.equalsIgnoreCase(requestedNationalId)) {
+            throw new IllegalArgumentException("Borrower details do not match the linked borrower account.");
+        }
+    }
+
     @Transactional(readOnly = true)
-    @Cacheable(value = CacheConfig.CACHE_LOANS, key = "(#status != null ? #status.name() : 'ALL') + '_' + #pageable.pageNumber + '_' + #pageable.pageSize")
+    @Cacheable(value = CacheConfig.CACHE_LOANS, key = "(#status != null ? #status.name() : 'ALL') + '_' + #pageable.toString()")
     public Page<LoanResponse> getAllLoans(LoanStatus status, Pageable pageable) {
         Page<LoanApplication> loans = (status != null)
                 ? loanRepository.findByStatusOrderByCreatedAtDesc(status, pageable)
@@ -281,13 +329,14 @@ public class LoanService {
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = CacheConfig.CACHE_MY_LOANS, key = "#loanOfficer.id + '_' + #pageable.pageNumber + '_' + #pageable.pageSize")
+    @Cacheable(value = CacheConfig.CACHE_MY_LOANS, key = "#loanOfficer.id + '_' + #pageable.toString()")
     public Page<LoanResponse> getMySubmittedLoans(User loanOfficer, Pageable pageable) {
         return loanRepository.findBySubmittedByIdOrderByCreatedAtDesc(loanOfficer.getId(), pageable)
                 .map(LoanResponse::from);
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.CACHE_MY_LOANS, key = "'borrower_' + #borrower.id + '_' + #pageable.toString()")
     public Page<LoanResponse> getBorrowerLoans(User borrower, Pageable pageable) {
         return loanRepository.findByBorrowerIdOrSubmittedByIdOrderByCreatedAtDesc(borrower.getId(), borrower.getId(), pageable)
                 .map(LoanResponse::from);
@@ -312,8 +361,8 @@ public class LoanService {
         LoanApplication loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new IllegalArgumentException("Loan application not found: " + loanId));
 
-        // IDOR protection: Loan Officers and Borrowers can only view loans they submitted or where they are the borrower
-        if (currentUser.getRole() == Role.LOAN_OFFICER || currentUser.getRole() == Role.USER || currentUser.getRole() == Role.BORROWER) {
+        // Borrowers can only view loans they submitted or where they are the borrower.
+        if (currentUser.getRole().isBorrower()) {
             boolean isSubmitter = loan.getSubmittedBy().getId().equals(currentUser.getId());
             boolean isBorrower = loan.getBorrower() != null && loan.getBorrower().getId().equals(currentUser.getId());
             if (!isSubmitter && !isBorrower) {
@@ -325,9 +374,9 @@ public class LoanService {
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = CacheConfig.CACHE_LOAN_STATS, key = "(#currentUser.role.name() == 'USER' || #currentUser.role.name() == 'BORROWER') ? 'user_' + #currentUser.id : 'global'")
+    @Cacheable(value = CacheConfig.CACHE_LOAN_STATS, key = "#currentUser.role.isBorrower() ? 'user_' + #currentUser.id : 'global'")
     public LoanStatsResponse getLoanStats(User currentUser) {
-        boolean isBorrower = currentUser.getRole() == Role.USER || currentUser.getRole() == Role.BORROWER;
+        boolean isBorrower = currentUser.getRole().isBorrower();
         Long userId = currentUser.getId();
 
         BigDecimal totalVolume = isBorrower
@@ -345,6 +394,7 @@ public class LoanService {
         long pending = 0;
         long underReview = 0;
         long approved = 0;
+        long disbursed = 0;
         long rejected = 0;
 
         for (Object[] row : statusCounts) {
@@ -353,10 +403,11 @@ public class LoanService {
             if (status == LoanStatus.PENDING) pending = count;
             else if (status == LoanStatus.UNDER_REVIEW) underReview = count;
             else if (status == LoanStatus.APPROVED) approved = count;
+            else if (status == LoanStatus.DISBURSED) disbursed = count;
             else if (status == LoanStatus.REJECTED) rejected = count;
         }
 
-        long totalLoans = pending + underReview + approved + rejected;
+        long totalLoans = pending + underReview + approved + disbursed + rejected;
 
         long lowRisk = 0;
         long mediumRisk = 0;
@@ -373,7 +424,7 @@ public class LoanService {
         }
 
         double approvalRate = totalLoans > 0
-                ? Math.round((approved * 100.0 / totalLoans) * 10.0) / 10.0
+                ? Math.round(((approved + disbursed) * 100.0 / totalLoans) * 10.0) / 10.0
                 : 0.0;
 
         long totalScored = lowRisk + mediumRisk + highRisk;
@@ -387,6 +438,7 @@ public class LoanService {
                 pending,
                 underReview,
                 approved,
+                disbursed,
                 rejected,
                 approvalRate,
                 lowRisk,

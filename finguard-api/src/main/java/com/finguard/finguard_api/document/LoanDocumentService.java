@@ -191,7 +191,7 @@ public class LoanDocumentService {
         if (currentUser.getRole() == Role.ADMIN) {
             return;
         }
-        if (currentUser.getRole() == Role.BORROWER || currentUser.getRole() == Role.USER) {
+        if (currentUser.getRole().isBorrower()) {
             boolean isOwner = (loan.getBorrower() != null && loan.getBorrower().getId().equals(currentUser.getId()))
                     || loan.getSubmittedBy().getId().equals(currentUser.getId());
             if (!isOwner) {
@@ -199,7 +199,7 @@ public class LoanDocumentService {
             }
             return;
         }
-        if (currentUser.getRole() == Role.LOAN_OFFICER) {
+        if (currentUser.getRole().isStaff()) {
             if (!loan.getSubmittedBy().getId().equals(currentUser.getId())) {
                 throw new AccessDeniedException("Officers can only upload documents to their own submissions.");
             }
@@ -209,7 +209,7 @@ public class LoanDocumentService {
     }
 
     private void validateViewAccess(LoanApplication loan, User currentUser) {
-        if (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.CREDIT_ANALYST || currentUser.getRole() == Role.AUDITOR) {
+        if (currentUser.getRole() == Role.ADMIN || currentUser.getRole().isStaff()) {
             return;
         }
         boolean isOwner = (loan.getBorrower() != null && loan.getBorrower().getId().equals(currentUser.getId()))

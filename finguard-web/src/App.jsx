@@ -1,168 +1,117 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
-import LandingPage from './pages/LandingPage';
-import PublicPageLayout from './components/landing/PublicPageLayout';
-import PreQualifyWidget from './components/landing/PreQualifyWidget';
-import LoanGrowthStepper from './components/landing/LoanGrowthStepper';
-import ThreeStepFlow from './components/landing/ThreeStepFlow';
-import UseCaseTabs from './components/landing/UseCaseTabs';
-import FAQAccordion from './components/landing/FAQAccordion';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ChangePassword from './pages/ChangePassword';
-import Dashboard from './pages/Dashboard';
-import BorrowerDashboard from './pages/BorrowerDashboard';
-import BorrowerLoanApply from './pages/BorrowerLoanApply';
-import BorrowerLoanDetail from './pages/BorrowerLoanDetail';
-import BorrowerRepayments from './pages/BorrowerRepayments';
-import UserAssistantPage from './pages/UserAssistantPage';
-import ProfilePage from './pages/ProfilePage';
-import InterestCalculator from './components/InterestCalculator';
+import WorkspaceLayout from './components/WorkspaceLayout';
 
-function StaffRoute({ children }) {
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ChangePassword = lazy(() => import('./pages/ChangePassword'));
+const WorkspaceDashboard = lazy(() => import('./pages/WorkspaceDashboard'));
+const ApplyPage = lazy(() => import('./pages/ApplyPage'));
+const LoansPage = lazy(() => import('./pages/LoansPage'));
+const StaffPage = lazy(() => import('./pages/StaffPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const BorrowerLoanDetail = lazy(() => import('./pages/BorrowerLoanDetail'));
+const BorrowerRepayments = lazy(() => import('./pages/BorrowerRepayments'));
+const UserAssistantPage = lazy(() => import('./pages/UserAssistantPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const InterestCalculator = lazy(() => import('./components/InterestCalculator'));
+const PublicPageLayout = lazy(() => import('./components/landing/PublicPageLayout'));
+const PreQualifyWidget = lazy(() => import('./components/landing/PreQualifyWidget'));
+const LoanGrowthStepper = lazy(() => import('./components/landing/LoanGrowthStepper'));
+const ThreeStepFlow = lazy(() => import('./components/landing/ThreeStepFlow'));
+const UseCaseTabs = lazy(() => import('./components/landing/UseCaseTabs'));
+const FAQAccordion = lazy(() => import('./components/landing/FAQAccordion'));
+
+function ProtectedRoute() {
   const { user } = useAuth();
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
-  if (user.role === 'BORROWER' || user.role === 'USER') {
-    return <Navigate to="/portal" replace />;
+  const location = useLocation();
+
+  if (!user) {
+    const message = location.pathname === '/apply'
+      ? 'An account is required to apply for a loan. Please sign in or create an account.'
+      : '';
+    return <Navigate to="/login" state={{ from: location, message }} replace />;
   }
-  return children;
+  if (user.mustChangePassword && location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" replace />;
+  }
+  return <Outlet />;
 }
 
-function BorrowerRoute({ children }) {
+function RoleRoute({ roles }) {
   const { user } = useAuth();
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
-  if (user.role !== 'BORROWER' && user.role !== 'USER') {
-    return <Navigate to="/dashboard" replace />;
-  }
-  return children;
+  return roles.includes(user?.role) ? <Outlet /> : <Navigate to="/dashboard" replace />;
+}
+
+function AppRoutes() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 p-8"><div className="mx-auto max-w-5xl space-y-4"><div className="h-10 animate-pulse rounded-lg bg-slate-200" /><div className="h-40 animate-pulse rounded-xl bg-slate-200" /></div></div>}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/check-limit"
+          element={<PublicPageLayout><PreQualifyWidget /><LoanGrowthStepper /></PublicPageLayout>}
+        />
+        <Route path="/how-it-works" element={<PublicPageLayout><ThreeStepFlow /></PublicPageLayout>} />
+        <Route path="/rates" element={<PublicPageLayout><UseCaseTabs /></PublicPageLayout>} />
+        <Route path="/faqs" element={<PublicPageLayout><FAQAccordion /></PublicPageLayout>} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/change-password" element={<ChangePassword />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<WorkspaceLayout />}>
+            <Route path="/dashboard" element={<WorkspaceDashboard />} />
+            <Route path="/apply" element={<ApplyPage />} />
+            <Route path="/loans" element={<LoansPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/calculator" element={<InterestCalculator />} />
+            <Route element={<RoleRoute roles={['STAFF', 'ADMIN']} />}>
+              <Route path="/staff" element={<StaffPage />} />
+            </Route>
+            <Route element={<RoleRoute roles={['ADMIN']} />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
+          </Route>
+          <Route element={<RoleRoute roles={['USER']} />}>
+            <Route path="/portal/loans/:id" element={<BorrowerLoanDetail />} />
+            <Route path="/portal/repayments" element={<BorrowerRepayments />} />
+            <Route path="/portal/assistant" element={<UserAssistantPage />} />
+          </Route>
+        </Route>
+
+        <Route path="/portal/apply" element={<Navigate to="/apply" replace />} />
+        <Route path="/portal" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  );
+}
+
+function AppContent() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  );
 }
 
 export default function App() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'dummy_client_id.apps.googleusercontent.com';
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
   return (
     <ThemeProvider>
       <ToastProvider>
-        <GoogleOAuthProvider clientId={googleClientId}>
-          <AuthProvider>
-            <BrowserRouter>
-              <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route
-              path="/check-limit"
-              element={
-                <PublicPageLayout>
-                  <PreQualifyWidget />
-                  <LoanGrowthStepper />
-                </PublicPageLayout>
-              }
-            />
-            <Route
-              path="/how-it-works"
-              element={
-                <PublicPageLayout>
-                  <ThreeStepFlow />
-                </PublicPageLayout>
-              }
-            />
-            <Route
-              path="/rates"
-              element={
-                <PublicPageLayout>
-                  <UseCaseTabs />
-                </PublicPageLayout>
-              }
-            />
-            <Route
-              path="/faqs"
-              element={
-                <PublicPageLayout>
-                  <FAQAccordion />
-                </PublicPageLayout>
-              }
-            />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/change-password" element={<ChangePassword />} />
-
-            {/* Staff Console */}
-            <Route
-              path="/dashboard"
-              element={
-                <StaffRoute>
-                  <Dashboard />
-                </StaffRoute>
-              }
-            />
-
-            {/* Borrower Portal */}
-            <Route
-              path="/portal"
-              element={
-                <BorrowerRoute>
-                  <BorrowerDashboard />
-                </BorrowerRoute>
-              }
-            />
-            <Route
-              path="/portal/apply"
-              element={
-                <BorrowerRoute>
-                  <BorrowerLoanApply />
-                </BorrowerRoute>
-              }
-            />
-            <Route
-              path="/portal/loans/:id"
-              element={
-                <BorrowerRoute>
-                  <BorrowerLoanDetail />
-                </BorrowerRoute>
-              }
-            />
-            <Route
-              path="/portal/repayments"
-              element={
-                <BorrowerRoute>
-                  <BorrowerRepayments />
-                </BorrowerRoute>
-              }
-            />
-            <Route
-              path="/portal/assistant"
-              element={
-                <BorrowerRoute>
-                  <UserAssistantPage />
-                </BorrowerRoute>
-              }
-            />
-            <Route
-              path="/portal/profile"
-              element={
-                <BorrowerRoute>
-                  <ProfilePage />
-                </BorrowerRoute>
-              }
-            />
-            <Route
-              path="/portal/calculator"
-              element={
-                <BorrowerRoute>
-                  <InterestCalculator />
-                </BorrowerRoute>
-              }
-            />
-
-            <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </BrowserRouter>
-          </AuthProvider>
-        </GoogleOAuthProvider>
+        {googleClientId
+          ? <GoogleOAuthProvider clientId={googleClientId}><AppContent /></GoogleOAuthProvider>
+          : <AppContent />}
       </ToastProvider>
     </ThemeProvider>
   );

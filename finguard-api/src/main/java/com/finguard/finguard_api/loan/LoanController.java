@@ -24,7 +24,7 @@ public class LoanController {
     private final LoanService loanService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('LOAN_OFFICER', 'USER', 'BORROWER')")
+    @PreAuthorize("hasAnyRole('USER', 'STAFF', 'ADMIN')")
     public ResponseEntity<LoanResponse> submitLoan(
             @Valid @RequestBody CreateLoanRequest request,
             @AuthenticationPrincipal User currentUser
@@ -34,7 +34,7 @@ public class LoanController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('CREDIT_ANALYST', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
     public ResponseEntity<LoanResponse> updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody ReviewLoanRequest request,
@@ -49,7 +49,7 @@ public class LoanController {
     ) {}
 
     @PatchMapping("/{id}/disburse")
-    @PreAuthorize("hasAnyRole('CREDIT_ANALYST', 'ADMIN', 'LOAN_OFFICER')")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
     public ResponseEntity<LoanResponse> disburseLoan(
             @PathVariable Long id,
             @Valid @RequestBody DisburseLoanRequest request,
@@ -59,7 +59,7 @@ public class LoanController {
     }
 
     @GetMapping("/my-submissions")
-    @PreAuthorize("hasAnyRole('LOAN_OFFICER', 'USER', 'BORROWER')")
+    @PreAuthorize("hasAnyRole('USER', 'STAFF', 'ADMIN')")
     public ResponseEntity<Page<LoanResponse>> getMyLoans(
             @AuthenticationPrincipal User currentUser,
             @PageableDefault(size = 15) Pageable pageable
@@ -68,13 +68,13 @@ public class LoanController {
     }
 
     @GetMapping("/stats")
-    @PreAuthorize("hasAnyRole('ADMIN', 'LOAN_OFFICER', 'CREDIT_ANALYST', 'AUDITOR', 'USER', 'BORROWER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<LoanStatsResponse> getLoanStats(@AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(loanService.getLoanStats(currentUser));
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'CREDIT_ANALYST', 'AUDITOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<Page<LoanResponse>> getAllLoans(
             @RequestParam(required = false) LoanStatus status,
             @PageableDefault(size = 15) Pageable pageable
@@ -83,7 +83,7 @@ public class LoanController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'LOAN_OFFICER', 'CREDIT_ANALYST', 'AUDITOR', 'USER', 'BORROWER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'USER')")
     public ResponseEntity<LoanResponse> getLoanById(
             @PathVariable Long id,
             @AuthenticationPrincipal User currentUser

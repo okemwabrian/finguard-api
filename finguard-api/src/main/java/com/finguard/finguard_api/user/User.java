@@ -11,7 +11,9 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", indexes = {
+        @Index(name = "idx_users_national_id", columnList = "national_id")
+})
 @Getter
 @Setter
 @Builder
@@ -64,7 +66,10 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        Role canonicalRole = Role.canonical(role);
+        return canonicalRole == null
+                ? List.of()
+                : List.of(new SimpleGrantedAuthority("ROLE_" + canonicalRole.name()));
     }
 
     @Override

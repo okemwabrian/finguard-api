@@ -3,19 +3,33 @@ package com.finguard.finguard_api.loan;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public interface LoanRepository extends JpaRepository<LoanApplication, Long> {
+    @Override
+    @EntityGraph(attributePaths = {"submittedBy", "borrower", "reviewedBy"})
+    Optional<LoanApplication> findById(Long id);
+
+    @EntityGraph(attributePaths = {"submittedBy", "borrower", "reviewedBy"})
     Page<LoanApplication> findByStatusOrderByCreatedAtDesc(LoanStatus status, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"submittedBy", "borrower", "reviewedBy"})
     Page<LoanApplication> findBySubmittedByIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"submittedBy", "borrower", "reviewedBy"})
     Page<LoanApplication> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
+    @EntityGraph(attributePaths = {"submittedBy", "borrower", "reviewedBy"})
     Page<LoanApplication> findByBorrowerIdOrSubmittedByIdOrderByCreatedAtDesc(Long borrowerId, Long submittedById, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"submittedBy", "borrower", "reviewedBy"})
     Page<LoanApplication> findByDelinquentTrueOrderByCreatedAtDesc(Pageable pageable);
     long countByDelinquentTrue();
 
@@ -45,7 +59,8 @@ public interface LoanRepository extends JpaRepository<LoanApplication, Long> {
 
     long countBySubmittedById(Long submittedById);
 
-    List<LoanApplication> findByReviewedByIdOrderByCreatedAtDesc(Long reviewedById);
+    @EntityGraph(attributePaths = {"submittedBy", "borrower", "reviewedBy"})
+    Page<LoanApplication> findByReviewedByIdOrderByCreatedAtDesc(Long reviewedById, Pageable pageable);
 
     @Modifying
     @Query("UPDATE LoanApplication l SET l.reviewedBy = null WHERE l.reviewedBy.id = :userId")

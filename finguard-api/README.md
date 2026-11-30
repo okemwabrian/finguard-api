@@ -72,15 +72,14 @@ To prevent insider fraud and regulatory non-compliance, FinGuard enforces the **
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Officer as 👔 Loan Officer
+    actor Staff as FinGuard Staff
     participant API as 🚀 Spring Boot API
     participant AI as 🧠 Google Gemini 3.8 Flash
     participant DB as 🗄️ PostgreSQL 18
-    actor Analyst as 🕵️ Credit Analyst
 
-    Note over Officer,API: 1. Loan Origination Phase
-    Officer->>API: POST /api/loans (Borrower Financials + Purpose)
-    API->>API: Verify Officer Role & Sanitize Input
+    Note over Staff,API: 1. Loan Origination Phase
+    Staff->>API: POST /api/loans (authenticated borrower account + loan details)
+    API->>API: Verify account and sanitize input
     API->>AI: Assess Risk (XML-isolated Prompt, thinkingBudget: 0)
     alt Gemini Responds Successfully
         AI-->>API: JSON { riskScore: 25, riskLevel: "LOW", recommendation: "..." }
@@ -89,44 +88,43 @@ sequenceDiagram
     end
     API->>DB: Save Loan (Status: PENDING, AI Scores attached)
     API->>DB: Insert LOAN_CREATED Audit Record
-    API-->>Officer: 201 Created (Loan Response with AI Evaluation)
+    API-->>Staff: 201 Created (PENDING loan response with AI evaluation)
 
-    Note over Analyst,API: 2. Underwriting & Decision Phase
-    Analyst->>API: GET /api/loans (Paginated List)
-    API-->>Analyst: Return Loans (Status: PENDING)
-    Analyst->>API: PATCH /api/loans/{id}/status (Status: APPROVED, Notes: "Verified collateral")
-    API->>API: Enforce Separation of Duties (Reviewer != Submitter)
-    API->>API: Validate FSM Transition (PENDING -> UNDER_REVIEW -> APPROVED)
-    API->>DB: Update Loan to APPROVED (Terminal State)
+    Note over Staff,API: 2. Review and Approval Phase
+    Staff->>API: GET /api/loans (paginated list)
+    API-->>Staff: Return loans for review
+    Staff->>API: PATCH /api/loans/{id}/status (APPROVED or REJECTED)
+    API->>API: Enforce separation of duties and validate transition
+    API->>DB: Save APPROVED status and approvedAt
     API->>DB: Insert LOAN_APPROVED Audit Record
-    API-->>Analyst: 200 OK (Final Approved Loan)
+    API-->>Staff: 200 OK (approved loan; no funds disbursed)
+    Staff->>API: PATCH /api/loans/{id}/disburse (approved amount)
+    API->>DB: Save DISBURSED status and disbursedAt
+    API-->>Staff: 200 OK (disbursed loan)
 ```
 
 ---
 
 ## 🚦 Strict Finite State Machine (FSM)
 
-FinGuard locks loan applications to an immutable transition model:
+FinGuard records review approval separately from an explicit staff disbursement:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING: Officer submits loan + AI score generated
-    PENDING --> UNDER_REVIEW: Analyst begins credit evaluation
-    UNDER_REVIEW --> APPROVED: Analyst approves with verification notes
-    UNDER_REVIEW --> REJECTED: Analyst declines due to credit policy
-    
-    state "APPROVED (Terminal State)" as AP
-    state "REJECTED (Terminal State)" as RJ
-    
-    APPROVED --> AP: Immutable - No edits permitted
-    REJECTED --> RJ: Immutable - No edits permitted
-    
-    AP --> [*]
-    RJ --> [*]
+    [*] --> PENDING: Authenticated user submits application
+    PENDING --> UNDER_REVIEW: Staff begins review (optional)
+    PENDING --> APPROVED: Staff approves
+    UNDER_REVIEW --> APPROVED: Staff approves
+    UNDER_REVIEW --> REJECTED: Staff rejects
+    APPROVED --> DISBURSED: Staff explicitly disburses full approved amount
+
+    DISBURSED --> [*]
+    REJECTED --> [*]
 ```
 
 * **No Self-Approvals**: The submitter's User ID cannot equal the reviewer's User ID.
-* **Terminal Immutability**: Once `APPROVED` or `REJECTED`, applications cannot be transitioned, edited, or re-evaluated.
+* **Separate Disbursement**: Approval records `approvedAt`; a separate staff action records the full approved amount, `DISBURSED`, and `disbursedAt`.
+* **Roles**: `USER` is a borrower, `STAFF` handles loan review and disbursement, and `ADMIN` also manages users and system settings. Legacy role values map to these canonical roles.
 
 ---
 
@@ -265,28 +263,30 @@ Spins up both PostgreSQL 18 and the multi-stage, non-root FinGuard API container
 | Method | Endpoint | Required Role | Description |
 |---|---|---|---|
 | `POST` | `/api/auth/login` | Public | Authenticates credentials and returns a signed JWT token. |
+| `POST` | `/api/auth/google` | Public | Verifies the Google ID token audience and returns the standard login response. |
 | `POST` | `/api/auth/change-password` | Authenticated | Mandatory first-login password reset (`mustChangePassword: true`). |
 
 ### 👥 Staff User Management (`/api/admin/users`)
 | Method | Endpoint | Required Role | Description |
 |---|---|---|---|
-| `POST` | `/api/admin/users` | `ADMIN` | Onboards new `LOAN_OFFICER` or `CREDIT_ANALYST`. |
-| `GET` | `/api/admin/users` | `ADMIN` | Returns paginated list of staff members. |
-| `PATCH` | `/api/admin/users/{id}/status` | `ADMIN` | Activates or suspends staff account (self-suspension guarded). |
+| `POST` | `/api/admin/users` | `ADMIN` | Creates a user or staff account with a canonical role. |
+| `GET` | `/api/admin/users` | `ADMIN` | Returns a paginated list of users. |
+| `PATCH` | `/api/admin/users/{id}/status` | `ADMIN` | Activates or suspends an account (self-suspension guarded). |
 
 ### 📝 Loan Applications (`/api/loans`)
 | Method | Endpoint | Required Role | Description |
 |---|---|---|---|
-| `POST` | `/api/loans` | `LOAN_OFFICER` | Creates loan, triggers real-time Gemini AI scoring, and logs audit. |
-| `GET` | `/api/loans` | `LOAN_OFFICER`, `CREDIT_ANALYST`, `ADMIN` | Paginated loans (officers restricted to their submissions via IDOR guard). |
-| `GET` | `/api/loans/{id}` | `LOAN_OFFICER`, `CREDIT_ANALYST`, `ADMIN` | Fetches a loan with ownership validation. |
-| `PATCH` | `/api/loans/{id}/status` | `CREDIT_ANALYST` | Reviews and sets terminal state (`APPROVED` / `REJECTED`). |
+| `POST` | `/api/loans` | `USER`, `STAFF`, `ADMIN` | Requires authentication and an active borrower account; creates a PENDING application. |
+| `GET` | `/api/loans` | `STAFF`, `ADMIN` | Returns paginated loans with borrower and reviewer details. |
+| `GET` | `/api/loans/{id}` | `USER`, `STAFF`, `ADMIN` | Fetches a loan; borrower access is ownership-checked. |
+| `PATCH` | `/api/loans/{id}/status` | `STAFF`, `ADMIN` | Reviews and approves or rejects a loan. |
+| `PATCH` | `/api/loans/{id}/disburse` | `STAFF`, `ADMIN` | Explicitly disburses the approved amount and records `disbursedAt`. |
 
 ### 📜 Compliance & Audit Trail (`/api/audit-logs`)
 | Method | Endpoint | Required Role | Description |
 |---|---|---|---|
-| `GET` | `/api/audit-logs` | `ADMIN`, `AUDITOR` | Paginated immutable audit trail across all sensitive actions. |
-| `GET` | `/api/audit-logs/entity/{type}/{id}` | `ADMIN`, `AUDITOR` | Complete change history for a specific loan or user. |
+| `GET` | `/api/audit-logs` | `STAFF`, `ADMIN` | Paginated immutable audit trail across sensitive actions. |
+| `GET` | `/api/audit-logs/loan/{loanId}` | `STAFF`, `ADMIN` | Paginated change history for a loan. |
 
 ---
 

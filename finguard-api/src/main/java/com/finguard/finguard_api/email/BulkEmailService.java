@@ -5,7 +5,6 @@ import com.finguard.finguard_api.loan.LoanApplication;
 import com.finguard.finguard_api.repayment.Installment;
 import com.finguard.finguard_api.repayment.InstallmentRepository;
 import com.finguard.finguard_api.repayment.InstallmentStatus;
-import com.finguard.finguard_api.user.Role;
 import com.finguard.finguard_api.user.User;
 import com.finguard.finguard_api.user.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -67,7 +66,7 @@ public class BulkEmailService {
         Map<Long, User> recipientById = new LinkedHashMap<>();
         recipients.stream()
                 .filter(User::isActive)
-                .filter(user -> user.getRole() == Role.USER || user.getRole() == Role.BORROWER)
+                .filter(user -> user.getRole().isBorrower())
                 .forEach(user -> recipientById.put(user.getId(), user));
 
         if (recipientById.size() != recipientIds.size()) {

@@ -10,6 +10,7 @@ import com.finguard.finguard_api.notification.NotificationService;
 import com.finguard.finguard_api.repayment.RepaymentScheduleService;
 import com.finguard.finguard_api.user.Role;
 import com.finguard.finguard_api.user.User;
+import com.finguard.finguard_api.user.UserRepository;
 import com.finguard.finguard_api.loan.dto.LoanStatsResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -47,12 +47,16 @@ class LoanServiceTest {
     @Mock
     private NotificationService notificationService;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private LoanService loanService;
 
     private User loanOfficer;
     private User otherLoanOfficer;
     private User creditAnalyst;
+    private User borrowerAccount;
     private LoanApplication pendingLoan;
 
     @BeforeEach
@@ -73,6 +77,14 @@ class LoanServiceTest {
                 .id(2L)
                 .email("analyst@finguard.com")
                 .role(Role.CREDIT_ANALYST)
+                .build();
+
+        borrowerAccount = User.builder()
+                .id(4L)
+                .fullName("John Kamau")
+                .email("john@finguard.com")
+                .nationalId("32456789")
+                .role(Role.BORROWER)
                 .build();
 
         pendingLoan = LoanApplication.builder()
@@ -103,6 +115,8 @@ class LoanServiceTest {
 
         when(creditRiskService.assessRisk(any(LoanApplication.class)))
                 .thenReturn(new RiskAssessmentResponse(22, "LOW", "Strong income-to-debt ratio."));
+        when(userRepository.findAllByNationalIdIgnoreCase("32456789"))
+                .thenReturn(List.of(borrowerAccount));
         when(loanRepository.save(any(LoanApplication.class))).thenAnswer(inv -> {
             LoanApplication saved = inv.getArgument(0);
             saved.setId(99L);
@@ -116,8 +130,90 @@ class LoanServiceTest {
         assertEquals(22, response.aiRiskScore());
         assertEquals("LOW", response.aiRiskLevel());
         assertEquals("Strong income-to-debt ratio.", response.aiRecommendation());
+        assertEquals(Long.valueOf(4L), response.borrowerId());
+        verify(loanRepository).save(argThat(loan -> loan.getBorrower() == borrowerAccount));
         verify(auditLogService, times(1))
                 .record(eq("LOAN_CREATED"), eq("LOAN_APPLICATION"), eq(99L), eq(loanOfficer), anyString());
+    }
+
+    @Test
+    void shouldRequireAnExistingBorrowerAccountForNewLoan() {
+        CreateLoanRequest request = new CreateLoanRequest(
+                "John Kamau", "32456789",
+                new BigDecimal("120000.00"), new BigDecimal("15000.00"),
+                new BigDecimal("250000.00"), 12, "Expand hardware shop"
+        );
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> loanService.submitLoan(request, loanOfficer)
+        );
+
+        assertTrue(exception.getMessage().contains("borrower account"));
+        verify(loanRepository, never()).save(any());
+        verify(creditRiskService, never()).assessRisk(any());
+    }
+
+    @Test
+    void borrowerSubmissionUsesTheAuthenticatedAccount() {
+        CreateLoanRequest request = new CreateLoanRequest(
+                "John Kamau", "32456789",
+                new BigDecimal("120000.00"), new BigDecimal("15000.00"),
+                new BigDecimal("250000.00"), 12, "Expand hardware shop"
+        );
+        when(creditRiskService.assessRisk(any(LoanApplication.class)))
+                .thenReturn(new RiskAssessmentResponse(22, "LOW", "Suitable"));
+        when(loanRepository.save(any(LoanApplication.class))).thenAnswer(invocation -> {
+            LoanApplication loan = invocation.getArgument(0);
+            loan.setId(100L);
+            return loan;
+        });
+
+        LoanResponse response = loanService.submitLoan(request, borrowerAccount);
+
+        assertEquals(borrowerAccount.getId(), response.borrowerId());
+        verify(userRepository, never()).findAllByNationalIdIgnoreCase(anyString());
+    }
+
+    @Test
+    void shouldRecordApprovalTimestampSeparatelyFromDisbursementTimestamp() {
+        pendingLoan.setStatus(LoanStatus.UNDER_REVIEW);
+        when(loanRepository.findById(10L)).thenReturn(Optional.of(pendingLoan));
+        when(loanRepository.save(any(LoanApplication.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        LoanResponse approved = loanService.updateLoanStatus(
+                10L,
+                new ReviewLoanRequest(LoanStatus.APPROVED, "Credit verified"),
+                creditAnalyst
+        );
+        assertNotNull(approved.approvedAt());
+        assertNull(approved.disbursedAt());
+        assertEquals(new BigDecimal("250000.00"), approved.approvedAmount());
+
+        pendingLoan.setDisbursedAmount(BigDecimal.ZERO);
+        LoanResponse disbursed = loanService.disburseLoan(
+                10L, new BigDecimal("250000.00"), "TX-1", creditAnalyst
+        );
+
+        assertNotNull(disbursed.approvedAt());
+        assertNotNull(disbursed.disbursedAt());
+        assertEquals(approved.approvedAt(), disbursed.approvedAt());
+        assertEquals(new BigDecimal("250000.00"), disbursed.disbursedAmount());
+        assertEquals(LoanStatus.DISBURSED, disbursed.status());
+    }
+
+    @Test
+    void disbursementRequiresTheFullApprovedAmount() {
+        pendingLoan.setStatus(LoanStatus.APPROVED);
+        pendingLoan.setApprovedAt(java.time.LocalDateTime.now());
+        pendingLoan.setApprovedAmount(new BigDecimal("250000.00"));
+        when(loanRepository.findById(10L)).thenReturn(Optional.of(pendingLoan));
+
+        assertThrows(IllegalArgumentException.class, () -> loanService.disburseLoan(
+                10L, new BigDecimal("50000.00"), "TX-1", creditAnalyst
+        ));
+
+        verify(loanRepository, never()).save(any());
     }
 
     @Test
@@ -135,19 +231,18 @@ class LoanServiceTest {
     }
 
     @Test
-    void shouldBlockInvalidJumpFromPendingToApproved() {
+    void shouldAllowDirectApprovalFromPendingWithoutDisbursing() {
         when(loanRepository.findById(10L)).thenReturn(Optional.of(pendingLoan));
+        when(loanRepository.save(any(LoanApplication.class))).thenAnswer(i -> i.getArgument(0));
 
-        ReviewLoanRequest request = new ReviewLoanRequest(LoanStatus.APPROVED, "Skipping review");
-
-        IllegalStateException ex = assertThrows(
-                IllegalStateException.class,
-                () -> loanService.updateLoanStatus(10L, request, creditAnalyst)
+        LoanResponse response = loanService.updateLoanStatus(
+                10L, new ReviewLoanRequest(LoanStatus.APPROVED, "Approved"), creditAnalyst
         );
 
-        assertTrue(ex.getMessage().contains("Invalid status transition"));
-        verify(loanRepository, never()).save(any());
-        verify(auditLogService, never()).record(any(), any(), any(), any(), any());
+        assertEquals(LoanStatus.APPROVED, response.status());
+        assertNotNull(response.approvedAt());
+        assertNull(response.disbursedAt());
+        verify(repaymentScheduleService).generateSchedule(pendingLoan);
     }
 
     @Test
@@ -166,13 +261,12 @@ class LoanServiceTest {
     }
 
     @Test
-    void shouldBlockIdorWhenLoanOfficerViewsAnotherOfficersLoan() {
+    void staffCanViewLoansSubmittedByOtherStaff() {
         when(loanRepository.findById(10L)).thenReturn(Optional.of(pendingLoan));
 
-        assertThrows(
-                AccessDeniedException.class,
-                () -> loanService.getLoanById(10L, otherLoanOfficer)
-        );
+        LoanResponse response = loanService.getLoanById(10L, otherLoanOfficer);
+
+        assertEquals(10L, response.id());
     }
 
     @Test

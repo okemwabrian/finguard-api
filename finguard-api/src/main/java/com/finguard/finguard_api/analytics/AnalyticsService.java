@@ -6,7 +6,6 @@ import com.finguard.finguard_api.analytics.dto.ChartSpec;
 import com.finguard.finguard_api.audit.AuditLogService;
 import com.finguard.finguard_api.loan.LoanApplication;
 import com.finguard.finguard_api.loan.LoanRepository;
-import com.finguard.finguard_api.user.Role;
 import com.finguard.finguard_api.user.User;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -62,7 +61,7 @@ public class AnalyticsService {
     public AnalyticsAskResponse ask(String question, User user) {
         checkRateLimit(user.getId());
 
-        boolean isPersonalUser = user.getRole() == Role.USER || user.getRole() == Role.BORROWER;
+        boolean isPersonalUser = user.getRole().isBorrower();
         PortfolioAggregates aggregates = isPersonalUser
                 ? computeUserAggregates(user.getId())
                 : computeAggregates();
@@ -279,7 +278,8 @@ public class AnalyticsService {
                     )
             );
         } else if (q.contains("approv") || q.contains("rate") || q.contains("reject")) {
-            long approved = agg.statusCounts().getOrDefault("APPROVED", 0L);
+            long approved = agg.statusCounts().getOrDefault("APPROVED", 0L)
+                    + agg.statusCounts().getOrDefault("DISBURSED", 0L);
             long rejected = agg.statusCounts().getOrDefault("REJECTED", 0L);
             long pending = agg.statusCounts().getOrDefault("PENDING", 0L)
                     + agg.statusCounts().getOrDefault("UNDER_REVIEW", 0L)
@@ -350,7 +350,7 @@ public class AnalyticsService {
     }
 
     private ChartSpec defaultStatusChart(PortfolioAggregates agg) {
-        List<String> statuses = List.of("PENDING", "UNDER_REVIEW", "CORRECTION_REQUIRED", "APPROVED", "REJECTED");
+        List<String> statuses = List.of("PENDING", "UNDER_REVIEW", "CORRECTION_REQUIRED", "APPROVED", "DISBURSED", "REJECTED");
         List<Number> counts = statuses.stream()
                 .map(s -> (Number) agg.statusCounts().getOrDefault(s, 0L))
                 .toList();

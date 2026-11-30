@@ -22,7 +22,7 @@ public class LoanDocumentController {
     private final LoanDocumentService loanDocumentService;
 
     @PostMapping(value = "/api/loans/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('BORROWER', 'USER', 'LOAN_OFFICER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('USER', 'STAFF', 'ADMIN')")
     public ResponseEntity<DocumentResponse> uploadDocument(
             @PathVariable Long id,
             @RequestParam("file") MultipartFile file,
@@ -34,7 +34,7 @@ public class LoanDocumentController {
     }
 
     @GetMapping("/api/loans/{id}/documents")
-    @PreAuthorize("hasAnyRole('BORROWER', 'USER', 'LOAN_OFFICER', 'CREDIT_ANALYST', 'AUDITOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('USER', 'STAFF', 'ADMIN')")
     public ResponseEntity<List<DocumentResponse>> getDocuments(
             @PathVariable Long id,
             @AuthenticationPrincipal User currentUser
@@ -43,7 +43,7 @@ public class LoanDocumentController {
     }
 
     @GetMapping("/api/loans/{loanId}/documents/{docId}/download")
-    @PreAuthorize("hasAnyRole('BORROWER', 'USER', 'LOAN_OFFICER', 'CREDIT_ANALYST', 'AUDITOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('USER', 'STAFF', 'ADMIN')")
     public ResponseEntity<Resource> downloadDocument(
             @PathVariable Long loanId,
             @PathVariable Long docId,
@@ -57,7 +57,7 @@ public class LoanDocumentController {
     }
 
     @PatchMapping("/api/documents/{id}/verify")
-    @PreAuthorize("hasAnyRole('CREDIT_ANALYST', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
     public ResponseEntity<DocumentResponse> verifyDocument(
             @PathVariable Long id,
             @Valid @RequestBody VerifyDocumentRequest request,

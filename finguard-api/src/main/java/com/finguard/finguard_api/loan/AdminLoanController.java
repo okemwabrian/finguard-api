@@ -73,9 +73,18 @@ public class AdminLoanController {
 
         LoanStatus previousStatus = loan.getStatus();
         if (request.status() != null && request.status() != previousStatus) {
+            if (request.status() == LoanStatus.DISBURSED || !previousStatus.canTransitionTo(request.status())) {
+                throw new IllegalStateException("Invalid loan status transition from " + previousStatus + " to " + request.status());
+            }
             loan.setStatus(request.status());
             loan.setReviewedBy(admin);
             if (request.status() == LoanStatus.APPROVED) {
+                if (loan.getApprovedAmount() == null) {
+                    loan.setApprovedAmount(loan.getRequestedAmount());
+                }
+                if (loan.getApprovedAt() == null) {
+                    loan.setApprovedAt(java.time.LocalDateTime.now());
+                }
                 repaymentScheduleService.generateSchedule(loan);
             }
         }

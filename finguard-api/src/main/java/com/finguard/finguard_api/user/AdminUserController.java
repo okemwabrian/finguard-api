@@ -20,7 +20,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -63,7 +67,7 @@ public class AdminUserController {
                 .fullName(request.fullName())
                 .email(request.email())
                 .password(passwordEncoder.encode(request.temporaryPassword()))
-                .role(request.role())
+                .role(Role.canonical(request.role()))
                 .mustChangePassword(true)
                 .active(true)
                 .build();
@@ -76,17 +80,18 @@ public class AdminUserController {
     }
 
     @GetMapping
-    @Cacheable(value = CacheConfig.CACHE_ADMIN_USERS)
-    public ResponseEntity<List<UserResponse>> listAllUsers() {
-        List<UserResponse> users = userRepository.findAll()
-                .stream()
-                .map(UserResponse::from)
-                .toList();
-        return ResponseEntity.ok(users);
+    @Cacheable(value = CacheConfig.CACHE_ADMIN_USERS, key = "#pageable.toString()")
+    public ResponseEntity<Page<UserResponse>> listAllUsers(
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(userRepository.findAll(pageable).map(UserResponse::from));
     }
 
     @PutMapping("/{id}")
-    @CacheEvict(value = CacheConfig.CACHE_ADMIN_USERS, allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = CacheConfig.CACHE_ADMIN_USERS, allEntries = true),
+            @CacheEvict(value = CacheConfig.CACHE_LOAN_STATS, allEntries = true)
+    })
     public ResponseEntity<?> updateUser(
             @PathVariable Long id,
             @Valid @RequestBody UpdateUserRequest request,
@@ -102,7 +107,7 @@ public class AdminUserController {
 
         target.setFullName(request.fullName());
         target.setEmail(request.email());
-        target.setRole(request.role());
+        target.setRole(Role.canonical(request.role()));
         User saved = userRepository.save(target);
 
         auditLogService.record("USER_UPDATED", "USER", saved.getId(), admin,
@@ -144,22 +149,25 @@ public class AdminUserController {
     public ResponseEntity<Map<String, Object>> getUserActivity(@PathVariable Long id) {
         User target = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + id));
+        PageRequest activityPage = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         List<LoanResponse> submittedLoans = loanRepository
-                .findByBorrowerIdOrSubmittedByIdOrderByCreatedAtDesc(id, id, Pageable.unpaged())
+                .findByBorrowerIdOrSubmittedByIdOrderByCreatedAtDesc(id, id, activityPage)
                 .getContent()
                 .stream()
                 .map(LoanResponse::from)
                 .toList();
 
         List<LoanResponse> reviewedLoans = loanRepository
-                .findByReviewedByIdOrderByCreatedAtDesc(id)
+                .findByReviewedByIdOrderByCreatedAtDesc(id, activityPage)
+                .getContent()
                 .stream()
                 .map(LoanResponse::from)
                 .toList();
 
         List<DocumentResponse> documents = loanDocumentRepository
-                .findByUploadedByIdOrderByCreatedDateDesc(id)
+                .findByUploadedByIdOrderByCreatedDateDesc(id, PageRequest.of(0, 20))
+                .getContent()
                 .stream()
                 .map(DocumentResponse::from)
                 .toList();

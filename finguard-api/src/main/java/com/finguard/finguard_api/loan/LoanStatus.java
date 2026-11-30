@@ -5,14 +5,15 @@ public enum LoanStatus {
     UNDER_REVIEW,
     CORRECTION_REQUIRED,
     APPROVED,
-    REJECTED;
+    REJECTED,
+    DISBURSED;
 
     public boolean canTransitionTo(LoanStatus next) {
         return switch (this) {
-            case PENDING -> next == UNDER_REVIEW;
+            case PENDING -> next == UNDER_REVIEW || next == APPROVED || next == REJECTED;
             case UNDER_REVIEW -> next == APPROVED || next == REJECTED || next == CORRECTION_REQUIRED;
             case CORRECTION_REQUIRED -> next == PENDING || next == UNDER_REVIEW;
-            case APPROVED, REJECTED -> false; // Terminal states
+            case APPROVED, REJECTED, DISBURSED -> false;
         };
     }
 }

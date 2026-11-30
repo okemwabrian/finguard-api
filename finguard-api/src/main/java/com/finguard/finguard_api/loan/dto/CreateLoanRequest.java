@@ -12,7 +12,8 @@ public record CreateLoanRequest(
         @NotNull @Min(1) @Max(360) Integer repaymentMonths,
         @NotBlank @Size(max = 500) String purpose,
         BigDecimal interestRate,
-        Integer termMonths
+        Integer termMonths,
+        Long borrowerId
 ) {
     public CreateLoanRequest(
             String borrowerName,
@@ -23,6 +24,20 @@ public record CreateLoanRequest(
             Integer repaymentMonths,
             String purpose
     ) {
-        this(borrowerName, borrowerNationalId, monthlyIncome, existingMonthlyDebt, requestedAmount, repaymentMonths, purpose, null, null);
+        this(borrowerName, borrowerNationalId, monthlyIncome, existingMonthlyDebt, requestedAmount, repaymentMonths, purpose, null, null, null);
+    }
+
+    public CreateLoanRequest(
+            String borrowerName,
+            String borrowerNationalId,
+            BigDecimal monthlyIncome,
+            BigDecimal existingMonthlyDebt,
+            BigDecimal requestedAmount,
+            Integer repaymentMonths,
+            String purpose,
+            BigDecimal interestRate,
+            Integer termMonths
+    ) {
+        this(borrowerName, borrowerNationalId, monthlyIncome, existingMonthlyDebt, requestedAmount, repaymentMonths, purpose, interestRate, termMonths, null);
     }
 }

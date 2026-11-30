@@ -128,7 +128,7 @@ public class RepaymentScheduleService {
         LoanApplication loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new IllegalArgumentException("Loan application not found: " + loanId));
 
-        if (actor.getRole() == Role.BORROWER || actor.getRole() == Role.USER) {
+        if (actor.getRole().isBorrower()) {
             boolean ownsLoan = (loan.getBorrower() != null && loan.getBorrower().getId().equals(actor.getId()))
                     || loan.getSubmittedBy().getId().equals(actor.getId());
             if (!ownsLoan) {
@@ -269,7 +269,7 @@ public class RepaymentScheduleService {
     }
 
     private void validateScheduleAccess(LoanApplication loan, User currentUser) {
-        if (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.CREDIT_ANALYST || currentUser.getRole() == Role.AUDITOR) {
+        if (currentUser.getRole() == Role.ADMIN || currentUser.getRole().isStaff()) {
             return;
         }
         boolean isOwner = (loan.getBorrower() != null && loan.getBorrower().getId().equals(currentUser.getId()))

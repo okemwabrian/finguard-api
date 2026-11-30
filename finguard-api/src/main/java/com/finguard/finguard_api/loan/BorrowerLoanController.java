@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/borrower/loans")
-@PreAuthorize("hasAnyRole('BORROWER', 'USER')")
+@PreAuthorize("hasRole('USER')")
 @RequiredArgsConstructor
 public class BorrowerLoanController {
 

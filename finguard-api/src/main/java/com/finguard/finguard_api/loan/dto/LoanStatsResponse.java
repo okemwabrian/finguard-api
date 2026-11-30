@@ -8,6 +8,7 @@ public record LoanStatsResponse(
         long pendingCount,
         long underReviewCount,
         long approvedCount,
+        long disbursedCount,
         long rejectedCount,
         double approvalRate,
         long lowRiskCount,

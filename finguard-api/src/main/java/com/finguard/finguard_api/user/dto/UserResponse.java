@@ -18,7 +18,7 @@ public record UserResponse(
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
-                user.getRole(),
+                Role.canonical(user.getRole()),
                 user.isMustChangePassword(),
                 user.isActive(),
                 user.getPhone(),

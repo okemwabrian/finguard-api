@@ -29,7 +29,7 @@ public class JwtService {
     public String generateToken(User user) {
         return Jwts.builder()
                 .claims(Map.of(
-                        "role", user.getRole().name(),
+                        "role", com.finguard.finguard_api.user.Role.canonical(user.getRole()).name(),
                         "mustChangePassword", user.isMustChangePassword()
                 ))
                 .subject(user.getEmail())

@@ -3,22 +3,33 @@ import api from '../api/axios';
 
 const AuthContext = createContext(null);
 
+function canonicalRole(role) {
+  if (role === 'BORROWER') return 'USER';
+  if (['LOAN_OFFICER', 'CREDIT_ANALYST', 'AUDITOR'].includes(role)) return 'STAFF';
+  if (role === 'SUPER_ADMIN') return 'ADMIN';
+  return role;
+}
+
+function normalizeUser(user) {
+  return user ? { ...user, role: canonicalRole(user.role) } : null;
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem('finguard_user');
-    return saved ? JSON.parse(saved) : null;
+    return saved ? normalizeUser(JSON.parse(saved)) : null;
   });
 
   const saveSession = (data) => {
     localStorage.setItem('finguard_token', data.token);
-    const userData = {
+    const userData = normalizeUser({
       email: data.email,
       fullName: data.fullName,
       role: data.role,
       phone: data.phone || '',
       nationalId: data.nationalId || '',
       mustChangePassword: data.mustChangePassword,
-    };
+    });
     localStorage.setItem('finguard_user', JSON.stringify(userData));
     setUser(userData);
     return userData;
@@ -47,6 +58,9 @@ export function AuthProvider({ children }) {
   };
 
   const loginWithGoogle = async (credential) => {
+    if (!credential) {
+      throw new Error('Google did not return an ID token. Please try again.');
+    }
     const { data } = await api.post('/api/auth/google', { credential });
     return saveSession(data);
   };

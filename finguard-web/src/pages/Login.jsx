@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import AuthLayout from '../components/AuthLayout';
 
 export default function Login() {
@@ -13,6 +15,10 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { showToast } = useToast();
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+  const loginMessage = location.state?.message;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,10 +28,8 @@ export default function Login() {
       const userData = await login(email, password);
       if (userData.mustChangePassword) {
         navigate('/change-password');
-      } else if (userData.role === 'BORROWER' || userData.role === 'USER') {
-        navigate('/portal');
       } else {
-        navigate('/dashboard');
+        navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
       }
     } catch (err) {
       setError(err.response?.data?.message || err.response?.data?.error || 'Invalid email or password');
@@ -41,8 +45,13 @@ export default function Login() {
     >
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
           <span>{error}</span>
+        </div>
+      )}
+      {loginMessage && (
+        <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800" role="status">
+          {loginMessage}
         </div>
       )}
 
@@ -50,7 +59,7 @@ export default function Login() {
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">Work Email</label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" strokeWidth={1.75} />
             <input
               type="email"
               required
@@ -65,7 +74,7 @@ export default function Login() {
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" strokeWidth={1.75} />
             <input
               type={showPassword ? 'text' : 'password'}
               required
@@ -80,7 +89,7 @@ export default function Login() {
               className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 transition cursor-pointer"
               title={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.75} /> : <Eye className="w-4 h-4" strokeWidth={1.75} />}
             </button>
           </div>
         </div>
@@ -101,17 +110,28 @@ export default function Login() {
       </div>
 
       <div className="flex justify-center">
-        <GoogleLogin
-          onSuccess={async (res) => {
-            try {
-              await loginWithGoogle(res.credential);
-              navigate('/dashboard');
-            } catch (err) {
-              setError(err.response?.data?.error || err.response?.data?.message || 'Google sign-in failed');
-            }
-          }}
-          onError={() => setError('Google sign-in was cancelled or failed')}
-        />
+        {googleClientId ? (
+          <GoogleLogin
+            onSuccess={async (res) => {
+              try {
+                if (!res.credential) throw new Error('Google did not return an ID token. Please try again.');
+                await loginWithGoogle(res.credential);
+                navigate('/dashboard', { replace: true });
+              } catch (err) {
+                const message = err.response?.data?.error || err.response?.data?.message || err.message || 'Google sign-in failed. Please try again.';
+                setError(message);
+                showToast(message, 'error');
+              }
+            }}
+            onError={() => {
+              const message = 'Google sign-in was cancelled or failed. Please try again.';
+              setError(message);
+              showToast(message, 'error');
+            }}
+          />
+        ) : (
+          <p className="text-center text-sm text-slate-500">Google sign-in is not configured.</p>
+        )}
       </div>
 
       <p className="text-center text-xs text-slate-500 mt-6">

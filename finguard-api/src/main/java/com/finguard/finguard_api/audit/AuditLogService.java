@@ -1,6 +1,7 @@
 package com.finguard.finguard_api.audit;
 
 import com.finguard.finguard_api.user.User;
+import com.finguard.finguard_api.user.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +19,7 @@ public class AuditLogService {
                 .entityType(entityType)
                 .entityId(entityId)
                 .performedByEmail(actor.getEmail())
-                .performedByRole(actor.getRole().name())
+                .performedByRole(Role.canonical(actor.getRole()).name())
                 .details(details)
                 .build();
         auditLogRepository.save(log);
